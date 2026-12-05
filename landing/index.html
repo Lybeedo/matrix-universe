@@ -62,7 +62,7 @@ canvas#globe:active{cursor:grabbing}
 .item p{margin:4px 0 6px;overflow-wrap:anywhere}
 .st{font-size:12.5px;font-weight:600}
 .st.unchecked{color:var(--unchecked)} .st.checking{color:var(--checking)} .st.verified{color:var(--verified)} .st.disputed{color:var(--disputed)}
-#jump{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border:0;border-radius:999px;background:#1d1b19;color:#fff;padding:0 14px;min-height:34px}
+#jump{position:absolute;top:14px;left:50%;transform:translateX(-50%);border:0;border-radius:999px;background:#1d1b19;color:#fff;padding:0 14px;min-height:34px}
 #jump[hidden]{display:none}
 footer{padding:10px 24px 16px;font-size:12.5px;color:var(--muted);text-align:center;border-top:1px solid var(--line)}
 @media (max-width:980px){
@@ -297,16 +297,16 @@ function rowFor(e){
   var p=document.createElement('p');p.textContent=e.text;
   var st=document.createElement('div');st.className='st '+e.status;st.textContent=stText(e);
   li.append(meta,p,st);return li}
-function nearBottom(){return feed.scrollHeight-feed.scrollTop-feed.clientHeight<48}
+function nearTop(){return feed.scrollTop<48}
 function renderFeed(){
-  feed.textContent='';hist.filter(matches).slice(-20).forEach(function(e){feed.appendChild(rowFor(e))});
-  feed.scrollTop=feed.scrollHeight;jump.hidden=true}
+  feed.textContent='';hist.filter(matches).slice(-20).reverse().forEach(function(e){feed.appendChild(rowFor(e))});
+  feed.scrollTop=0;jump.hidden=true}
 function pushEvent(e){
-  if(!matches(e))return;var stick=nearBottom();feed.appendChild(rowFor(e));
-  while(feed.children.length>20)feed.removeChild(feed.firstChild);
-  if(stick){feed.scrollTop=feed.scrollHeight}else jump.hidden=false}
-feed.addEventListener('scroll',function(){if(nearBottom())jump.hidden=true});
-jump.onclick=function(){feed.scrollTop=feed.scrollHeight;jump.hidden=true};
+  if(!matches(e))return;var stick=nearTop();feed.insertBefore(rowFor(e),feed.firstChild);
+  while(feed.children.length>20)feed.removeChild(feed.lastChild);
+  if(stick){feed.scrollTop=0}else jump.hidden=false}
+feed.addEventListener('scroll',function(){if(nearTop())jump.hidden=true});
+jump.onclick=function(){feed.scrollTop=0;jump.hidden=true};
 
 /* ---------- country card, list view ---------- */
 var card=document.getElementById('card');
