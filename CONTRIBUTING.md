@@ -26,7 +26,7 @@ A verifier needs:
 
 1. Code (in-tree folder) or an attester registration.
 2. A `README.md` in its folder with a **threat model**: what it proves, what it does not, what an attacker pays to get many accounts, what data is stored, how to revoke.
-3. Tests for: unique key on repeat, expiry, revocation.
+3. Tests for: unique key on repeat, revocation.
 4. Tier proposal (2 or 3) with reasoning. Maintainers decide.
 
 ## Running your own network
