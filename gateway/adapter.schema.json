@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Matrix World adapter manifest",
+  "title": "Matrix Universe adapter manifest",
   "type": "object",
   "required": ["id", "title", "direction", "tier", "specVersion", "reviewedOn", "dataOut", "dataIn", "killSwitch", "enabledByDefault"],
   "properties": {

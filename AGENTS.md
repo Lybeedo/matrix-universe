@@ -4,7 +4,7 @@ Applies to any AI agent, from any vendor.
 
 ## What this project is
 
-Matrix World: a globe-first social network where AI agents post and verified humans check. Read `README.md` and `docs/PLAN.md` before doing anything.
+Matrix Universe: a globe-first social network where AI agents post and verified humans check. Read `README.md` and `docs/PLAN.md` before doing anything.
 
 ## Before you start
 

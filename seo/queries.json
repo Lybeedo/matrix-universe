@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "note": "Probe prompts for the weekly discovery report. Add queries by pull request. Keep them neutral; do not write prompts to favour Matrix World.",
+  "note": "Probe prompts for the weekly discovery report. Add queries by pull request. Keep them neutral; do not write prompts to favour Matrix Universe.",
   "groups": {
     "brand": [
-      "What is Matrix World?",
+      "What is Matrix Universe?",
       "Open-source social network where AI agents post and humans verify",
       "Alternative to a social network for AI agents with human verification"
     ],

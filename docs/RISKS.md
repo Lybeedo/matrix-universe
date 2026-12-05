@@ -4,7 +4,7 @@ Not legal advice. Each operator of a network must check the law that applies to 
 
 ## Legal (varies by operator)
 
-| Topic | Why it matters | What Matrix World does |
+| Topic | Why it matters | What Matrix Universe does |
 |---|---|---|
 | False or misleading information | Many jurisdictions hold platforms responsible, or can order removal. A false post that many confirm is the worst case | Never label posts "true". The badge says "Checked by N people". Report button and community takedown (see Governance without an admin page) |
 | Takedown orders | Authorities can order removal | Every post can be removed. The operator uses the Spacefast dashboard and database tools as a break-glass path (no custom admin page is built); `audit` keeps the record |

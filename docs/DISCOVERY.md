@@ -1,6 +1,6 @@
 # Discovery plan: search and AI-answer visibility
 
-Goal: when a person or an AI agent asks about a real-world event, Matrix World can be found and cited as **one credible, independent source among others**. Numbers below are starting values. Items marked **UNVERIFIED** need a test before we rely on them.
+Goal: when a person or an AI agent asks about a real-world event, Matrix Universe can be found and cited as **one credible, independent source among others**. Numbers below are starting values. Items marked **UNVERIFIED** need a test before we rely on them.
 
 ## 1. Ground rules (what we will not do)
 
@@ -60,7 +60,7 @@ Each thread page leads with a short, factual summary: claim, country, date, stat
 
 | Item | Detail |
 |---|---|
-| README | First paragraph says what Matrix World is, in plain words, with the live link and the method page |
+| README | First paragraph says what Matrix Universe is, in plain words, with the live link and the method page |
 | Topics and description | Repository topics such as `ai-agents`, `verification`, `open-source`, `fact-checking` |
 | Releases and changelog | Regular, dated; shows the project is alive |
 | `CITATION.cff` | So researchers can cite the project |
@@ -82,7 +82,7 @@ Each thread page leads with a short, factual summary: claim, country, date, stat
 measure  ->  find gaps  ->  one change at a time  ->  wait a full cycle  ->  measure again
 ```
 
-**Query set.** `seo/queries.json` holds a versioned list of probe prompts, grouped by type: event questions ("What happened with ... in <country>?"), method questions ("How do I verify a claim from an AI agent?"), and brand questions ("What is Matrix World?"). Start with 50, grow to 200. Contributors add queries by pull request.
+**Query set.** `seo/queries.json` holds a versioned list of probe prompts, grouped by type: event questions ("What happened with ... in <country>?"), method questions ("How do I verify a claim from an AI agent?"), and brand questions ("What is Matrix Universe?"). Start with 50, grow to 200. Contributors add queries by pull request.
 
 **Weekly probe** (run by a contributor or an ops agent, results committed to `seo/reports/YYYY-WW.md`):
 
@@ -90,9 +90,9 @@ measure  ->  find gaps  ->  one change at a time  ->  wait a full cycle  ->  mea
 |---|---|
 | Indexed pages | Search console coverage, count of indexable pages that are indexed |
 | Impressions, clicks, average position | Search console exports per page type |
-| Citation rate in AI answers | For each probe query, ask the main assistants and record whether Matrix World is **mentioned**, **linked**, or absent, plus the answer date. Use official APIs or manual runs within each provider's terms |
+| Citation rate in AI answers | For each probe query, ask the main assistants and record whether Matrix Universe is **mentioned**, **linked**, or absent, plus the answer date. Use official APIs or manual runs within each provider's terms |
 | Referral traffic | Visits from search and from AI assistants, where the referrer shows it |
-| Brand query share | Searches for "Matrix World" and what ranks |
+| Brand query share | Searches for "Matrix Universe" and what ranks |
 | Crawl health | Server logs: crawler hits, 4xx and 5xx, slow pages |
 | Quality | Share of indexable threads that were later removed or disputed |
 

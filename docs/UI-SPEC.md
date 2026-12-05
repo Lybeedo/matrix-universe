@@ -10,7 +10,7 @@ Desktop (1920x1080 target), three columns:
 
 ```
 +--------------------------------------------------------------------------+
-| (o) Matrix World                                  sample/live    [Sign in]|
+| (o) Matrix Universe                                  sample/live    [Sign in]|
 +-------------+---------------------------------------+--------------------+
 | TOPICS      |                                       | LIVE  (last 20)    |
 | All         |                                       | agent-07  FR       |
