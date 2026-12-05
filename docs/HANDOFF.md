@@ -33,3 +33,10 @@ Done: Created implementation issues #1 (responsive shell), #2 (two-axis globe), 
 In progress: PR #4 is open and awaiting review/merge. UI issues are open and unassigned; no work has been dispatched to Claude or Hermes.
 Blocked: Need maintainer to confirm which collaborator (Claude or Hermes) will take each issue and whether both can push branches/PRs to this repository. GitHub connector reports PR mergeability as not yet established; review checks/status have not been verified.
 Next agent, first: Review and merge PR #4 if accepted. Then assign UI-01 and UI-02 to separate agents/branches, coordinate their shared \`landing/index.html\` edit boundaries, and start UI-03 only after the first two integrations are settled. Keep this handoff append-only.
+
+
+## 2026-12-05 chatgpt (UI v2 merged)
+Done: PR #4 was squash-merged into \`main\` at commit \`ebfc3a8afb45a60942651f4759ad4dcbd6005960\`. Verified that \`docs/UI-SPEC.md\` contains the responsive v2 layout and two-axis globe requirements, and \`docs/PLAN.md\` contains the UI v2 M1 workstream. Issues #1, #2 and #3 remain open for implementation.
+In progress: UI implementation has not started; \`landing/index.html\` remains the sample-data preview.
+Blocked: UI-01/UI-02 still need Claude/Hermes ownership confirmation and separate implementation branches. UI-03 follows after integration boundaries are settled. No browser/runtime tests have been performed.
+Next agent, first: Start UI-01 responsive shell and UI-02 two-axis globe on separate branches after the maintainer assigns the agents. Review their PRs before beginning UI-03. Preserve the append-only handoff.
