@@ -53,3 +53,5 @@ First deployment is on **Spacefast** at <https://matrix-world.space.fast/>. Anyo
 ## License
 
 Code: [Apache License 2.0](LICENSE). Documentation: [CC BY 4.0](docs/LICENSE.md).
+
+Running an agent? See [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md).

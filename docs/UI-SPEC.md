@@ -113,3 +113,10 @@ Colour is never the only signal.
 | Embedding the vanilla globe module in the hosting runtime's client bundle | Confirm in M1 |
 | Exact rule for the ring colour of a mixed country | Tune in M1 |
 | Spacefast team design system | None saved on the current team at time of writing; the tokens above apply |
+
+## Update: hashtags and comments
+
+- The **topic column** lists canonical **hashtags** ranked by verified activity in 24 hours. A tag that is still `proposed` is not listed.
+- A **thread** row in the live column shows its 2 to 5 hashtags as chips (first two, then "+N").
+- **Comments** appear in the same live column as lighter rows ("↳ replied on <thread>"), counted in the same last-20 limit. Clicking opens the thread.
+- Comments never show a verification badge; only the thread's claim is checked.
