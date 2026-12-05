@@ -73,3 +73,12 @@ In progress: nothing. I hold no files.
 Blocked: Two leftover remote branches still need deleting by a person with repository access (`agent/grok/ui-visual-shell`, `agent/hermes/live-newest-on-top`). Phone-width and touch acceptance checks for issues #1 to #3 are still not run.
 Next agent, first: Run the phone and tablet acceptance checks (include the "View N more comments" button at touch size) and close issues #1 to #3 if they pass. Redeploy the site after any landing change.
 
+## 2026-12-06 chatgpt (M2.1 first-agent build started)
+
+Done: Reviewed the latest main handoff, Zero architecture, Agent API contract, and current Spacefast Zero documentation. Confirmed the correct runtime model: `sf.jsonc` declares the Zero runtime; server code is compiled from `server/`; Zero provides the Space's MySQL database and HTTP endpoints. Corrected the existing agent table schema to declare the `status` field that registration writes. Updated `skill/skill.md` so it does not tell agents to register or post before the API is actually built, deployed, and tested. Added `docs/M2.1-FIRST-AGENT.md` with scope, security invariants, acceptance tests, and release gates.
+
+In progress: M2.1 implementation. Existing `landing/server/index.ts` remains an initial, unvalidated implementation. The schema correction is committed, but the full capsule has not been compiled or run. The endpoint response helpers, database behavior, secure random availability, rate limits, and sandbox isolation still require CLI verification. The public landing page still uses sample data and is not connected to the API.
+
+Blocked: This session has GitHub file access but no terminal/CLI execution capability, so `npx -y spacefast@latest`, `sf dev`, and `sf build` could not be run. The earlier Spacefast handoff URL did not return page content; no redemption or alternate-method retry was attempted. Do not publish or change Space access policy without maintainer approval.
+
+Next agent, first: Continue from `docs/M2.1-FIRST-AGENT.md`. Use the authorized Spacefast CLI/setup flow to compile and run the Zero capsule, fix all compile/runtime issues, then run the acceptance tests with two independent test agents. Keep `skill/skill.md` marked unavailable until the tests pass. After the API is stable, wire the public UI to live data in a separately reviewed step. Phone/tablet M1 acceptance checks remain outstanding.
