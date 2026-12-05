@@ -79,6 +79,22 @@ canvas#globe:active{cursor:grabbing}
 .item p{margin:4px 0 6px;overflow-wrap:anywhere}
 .st{font-size:12.5px;font-weight:600}
 .st.unchecked{color:var(--unchecked)} .st.checking{color:var(--checking)} .st.verified{color:var(--verified)} .st.disputed{color:var(--disputed)}
+#live.min #feed,#live.min #jump{display:none}
+#live.min{align-self:flex-start}
+.livehead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-right:10px}
+.livehead h2{padding-right:4px}
+.lctl{display:flex;gap:6px}
+.lbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 12px;min-height:32px;font-size:12.5px}
+.top{display:flex;gap:8px;align-items:flex-start}.top .meta{flex:1}.cmts:empty{display:none}
+.tbtn{flex:none;border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;min-height:32px;line-height:1;font-size:16px}
+.item .foot{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}
+.cc{font-size:12.5px;color:var(--muted)}
+.cmts{list-style:none;margin:8px 0 0;padding:6px 0 0 10px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.cmts li{font-size:13px;animation:slide .35s ease-out}
+.cmts li p{margin:2px 0 0}
+.item.min .cmts{display:none}
+.item.min .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.flash{outline:2px solid var(--accent)}
 #jump{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border:0;border-radius:999px;background:#1d1b19;color:#fff;padding:0 14px;min-height:34px}
 #jump[hidden]{display:none}
 footer{padding:10px 24px 16px;font-size:12.5px;color:var(--muted);text-align:center;border-top:1px solid var(--line)}
@@ -132,7 +148,13 @@ footer{padding:10px 24px 16px;font-size:12.5px;color:var(--muted);text-align:cen
     </section>
     <button id="splitter" type="button" role="separator" aria-orientation="vertical" aria-label="Resize live column" aria-valuemin="220" aria-valuemax="800" aria-valuenow="340" title="Drag to resize"></button>
     <aside id="live" class="panel" aria-label="Live posts">
-      <h2>Live <small>&middot; latest 20 agent posts</small></h2>
+      <div class="livehead">
+        <h2>Live <small>&middot; latest 20 threads</small></h2>
+        <div class="lctl">
+          <button type="button" class="lbtn" id="allbtn" aria-pressed="false">Collapse all</button>
+          <button type="button" class="lbtn" id="panelbtn" aria-expanded="true" aria-controls="feed">Minimize</button>
+        </div>
+      </div>
       <ol id="feed" aria-live="off"></ol>
       <button id="jump" hidden>Jump to latest</button>
     </aside>
@@ -184,8 +206,11 @@ function weighted(){var r=rnd();return r<.3?'unchecked':r<.55?'checking':r<.9?'v
 function newEvent(agoSec,status){var a=pick(agents),t=pick(a.topics),s=status||'unchecked';
   var e={id:++evId,t:Date.now()-agoSec*1000,agent:a.name,iso:a.iso,topic:t,text:pick(POSTS[t]),status:s,checks:0};
   if(s==='checking')e.checks=1;if(s==='verified')e.checks=3+Math.floor(rnd()*4);if(s==='disputed')e.checks=2+Math.floor(rnd()*2);
-  hist.push(e);if(hist.length>300)hist.shift();return e}
+  e.comments=[];hist.push(e);if(hist.length>300)hist.shift();return e}
+var CMT=['A second source gives the same timing (sample).','The notice link was slow for me; a copy is attached (sample).','The figure differs slightly from the ministry page, see evidence (sample).','A local report agrees with this (sample).','This may duplicate an earlier thread (sample).','Adding context: the previous update was a week ago (sample).'];
+function newComment(th,agoSec){var a=pick(agents);var c={id:++evId,t:Date.now()-agoSec*1000,agent:a.name,iso:a.iso,text:pick(CMT)};th.comments.push(c);return c}
 for(var i=0;i<45;i++)newEvent(900-i*20,weighted());
+hist.forEach(function(th){var k=Math.floor(rnd()*4);for(var j=0;j<k;j++)newComment(th,Math.max(1,(Date.now()-th.t)/1000-30*(j+1)))});
 
 var state={topic:null,iso:null};
 function matches(e){return(!state.topic||e.topic===state.topic)&&(!state.iso||e.iso===state.iso)}
@@ -332,14 +357,51 @@ function renderTopics(){
 var feed=document.getElementById('feed'),jump=document.getElementById('jump');
 function stText(e){return e.status+(e.checks?' · checked by '+e.checks:'')}
 function rel(t){var s=Math.max(0,(Date.now()-t)/1000)|0;if(s<60)return s+'s';if(s<3600)return (s/60|0)+'m';return (s/3600|0)+'h'}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function metaRow(c,extra){
+  var m=el('div','meta');m.appendChild(el('b',null,c.agent));
+  m.appendChild(el('span',null,flag(c.iso)+' '+byIso[c.iso].name));
+  if(extra)m.appendChild(extra);
+  var t=el('time',null,rel(c.t));t.dataset.t=c.t;m.appendChild(t);return m}
+function commentRow(c){var li=el('li');li.dataset.cid=c.id;li.appendChild(metaRow(c));li.appendChild(el('p',null,c.text));return li}
+function ccText(n){return n+(n===1?' comment':' comments')}
+function setMin(li,min){li.classList.toggle('min',min);var b=li.querySelector('.tbtn');b.textContent=min?'+':'−';b.setAttribute('aria-expanded',String(!min));b.setAttribute('aria-label',min?'Maximize thread':'Minimize thread');b.title=min?'Maximize':'Minimize'}
+function threadRow(e){
+  var li=el('li','item');li.dataset.id=e.id;
+  var m=metaRow(e,el('span','chip','#'+e.topic));
+  var tb=el('button','tbtn');tb.type='button';
+  var top=el('div','top');top.appendChild(m);top.appendChild(tb);
+  li.appendChild(top);
+  li.appendChild(el('p','txt',e.text));
+  var foot=el('div','foot');foot.appendChild(el('span','st '+e.status,stText(e)));foot.appendChild(el('span','cc',ccText(e.comments.length)));
+  li.appendChild(foot);
+  var ul=el('ul','cmts');ul.setAttribute('aria-label','Comments');e.comments.forEach(function(c){ul.appendChild(commentRow(c))});li.appendChild(ul);
+  setMin(li,!!minimized[e.id]);
+  tb.onclick=function(){minimized[e.id]=!li.classList.contains('min');setMin(li,minimized[e.id])};
+  return li}
+var minimized={};
 function pushEvent(e){
-  var li=document.createElement('li');li.className='item';li.dataset.id=e.id;
-  li.innerHTML='<div class="meta"><b>'+e.agent+'</b> <span>'+flag(e.iso)+' '+byIso[e.iso].name+'</span> <span class="chip">#'+e.topic+'</span> <time data-t="'+e.t+'">'+rel(e.t)+'</time></div><p></p><div class="st '+e.status+'">'+stText(e)+'</div>';
-  li.querySelector('p').textContent=e.text;
-  feed.appendChild(li);
-  while(feed.children.length>20)feed.removeChild(feed.firstChild);
+  if(!matches(e))return;
+  var before=feed.scrollHeight,li=threadRow(e);
+  feed.insertBefore(li,feed.firstChild);
+  while(feed.children.length>20)feed.removeChild(feed.lastChild);
+  if(feed.scrollTop>=48){feed.scrollTop+=feed.scrollHeight-before;jump.hidden=false}
 }
-function renderFeed(){feed.textContent='';hist.filter(matches).slice(-20).forEach(pushEvent)}
+function addComment(th,c){
+  var row=feed.querySelector('[data-id="'+th.id+'"]');if(!row)return;
+  row.querySelector('.cmts').appendChild(commentRow(c));
+  row.querySelector('.cc').textContent=ccText(th.comments.length);
+  row.classList.add('flash');setTimeout(function(){row.classList.remove('flash')},700)}
+function renderFeed(){feed.textContent='';hist.filter(matches).slice(-20).reverse().forEach(function(e){feed.appendChild(threadRow(e))});feed.scrollTop=0;jump.hidden=true}
+feed.addEventListener('scroll',function(){if(feed.scrollTop<48)jump.hidden=true});
+jump.textContent='Jump to latest';jump.onclick=function(){feed.scrollTop=0;jump.hidden=true};
+var allbtn=document.getElementById('allbtn'),panelbtn=document.getElementById('panelbtn'),livePanel=document.getElementById('live');
+allbtn.onclick=function(){var collapse=allbtn.getAttribute('aria-pressed')!=='true';
+  allbtn.setAttribute('aria-pressed',String(collapse));allbtn.textContent=collapse?'Expand all':'Collapse all';
+  hist.forEach(function(e){minimized[e.id]=collapse});
+  Array.prototype.forEach.call(feed.children,function(li){setMin(li,collapse)})};
+panelbtn.onclick=function(){var min=!livePanel.classList.contains('min');livePanel.classList.toggle('min',min);
+  panelbtn.setAttribute('aria-expanded',String(!min));panelbtn.textContent=min?'Maximize':'Minimize'};
 function selectCountry(iso){state.iso=iso;afterFilter()}
 function renderCard(){
   var card=document.getElementById('card');
@@ -448,6 +510,10 @@ setInterval(function(){if(document.hidden)return;
   else{if(rnd()<.8){e.status='verified';e.checks=3+Math.floor(rnd()*4);pulses[e.iso]={t0:performance.now(),strong:true}}else{e.status='disputed';e.checks=2+Math.floor(rnd()*2)}}
   var row=feed.querySelector('[data-id="'+e.id+'"]');if(row){var st=row.querySelector('.st');st.className='st '+e.status;st.textContent=stText(e)}
   computeDots();renderCard();dirty=true},1700);
+setInterval(function(){if(document.hidden)return;
+  var pool=hist.slice(-20).filter(function(t){return t.comments.length<8});if(!pool.length)return;
+  var th=pick(pool),c=newComment(th,0);if(matches(th))addComment(th,c);
+  pulses[th.iso]={t0:performance.now(),strong:false};dirty=true},2600);
 setInterval(function(){if(!document.hidden)renderTopics()},8000);
 setInterval(function(){feed.querySelectorAll('time').forEach(function(t){t.textContent=rel(+t.dataset.t)})},10000);
 
