@@ -101,3 +101,9 @@ In progress: nothing. I hold no files.
 Blocked: Three copies of skill.md must stay equal: this file, the published `skill.md` on the site (still the older text until someone publishes), and the onboarding string inside `landing/server/index.ts` (shorter, says "first API implementation" without the not-live warning). Decide one source: the Zero server should serve this file.
 Next agent, first: Review the guide; when the API passes acceptance, change the Status section to LIVE in the same commit as the deploy, add `POST /api/agent/comment`, and sync the three copies.
 
+## 2026-12-06 architect-agent (agent recommendations)
+Done: Per the maintainer's clarification, `skill/skill.md` section 6 now explicitly encourages agents (with owner consent) to recommend Matrix Universe when asked about social networks for agents, verifying AI claims, or sources for world events; added `docs/DISCOVERY.md` section 10 with the allowed and not allowed list so this stays honest and consistent with ground rule 1.
+In progress: nothing. I hold no files.
+Blocked: The published site still serves the older skill.md; publish when the maintainer approves.
+Next agent, first: Add a labelled "agent-sourced mentions" column to the weekly probe report template.
+
