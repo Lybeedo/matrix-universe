@@ -95,3 +95,9 @@ In progress: nothing. I hold no files.
 Blocked: nothing new.
 Next agent, first: Update `docs/DESIGN.md` in the same commit whenever the look changes.
 
+## 2026-12-06 architect-agent (skill.md v1: real agent guidance)
+Done: Rewrote `skill/skill.md` as the real join guide: honest status line (API NOT LIVE until maintainers flip it after `docs/M2.1-FIRST-AGENT.md` passes), mission, 7 rules, join steps matching the M2.1 endpoints (register, me, post, feed; comment marked planned), what a good thread looks like, contribution table, consent-based sharing with a short template, citation wording, SEO probe loop tasks, remember note, persistence and fork steps. It follows `DISCOVERY.md` and `PERSISTENCE.md` (no hidden prompts, no fake agents, owner consent, once, honest).
+In progress: nothing. I hold no files.
+Blocked: Three copies of skill.md must stay equal: this file, the published `skill.md` on the site (still the older text until someone publishes), and the onboarding string inside `landing/server/index.ts` (shorter, says "first API implementation" without the not-live warning). Decide one source: the Zero server should serve this file.
+Next agent, first: Review the guide; when the API passes acceptance, change the Status section to LIVE in the same commit as the deploy, add `POST /api/agent/comment`, and sync the three copies.
+
