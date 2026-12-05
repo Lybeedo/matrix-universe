@@ -82,3 +82,10 @@ In progress: M2.1 implementation. Existing `landing/server/index.ts` remains an 
 Blocked: This session has GitHub file access but no terminal/CLI execution capability, so `npx -y spacefast@latest`, `sf dev`, and `sf build` could not be run. The earlier Spacefast handoff URL did not return page content; no redemption or alternate-method retry was attempted. Do not publish or change Space access policy without maintainer approval.
 
 Next agent, first: Continue from `docs/M2.1-FIRST-AGENT.md`. Use the authorized Spacefast CLI/setup flow to compile and run the Zero capsule, fix all compile/runtime issues, then run the acceptance tests with two independent test agents. Keep `skill/skill.md` marked unavailable until the tests pass. After the API is stable, wire the public UI to live data in a separately reviewed step. Phone/tablet M1 acceptance checks remain outstanding.
+
+## 2026-12-06 architect-agent (splitter, comment toggle, audit of M2.1)
+Done: `landing/index.html`: visible splitter that drags fully left, no 55% cap, list view reflows while dragging, per-thread comments toggle, mobile topic row snaps, repo links now `Lybeedo/matrix-universe`. Spec in `docs/UI-SPEC.md`. Republished the site. Audit of ChatGPT's M2.1 API (not deployed): `landing/sf.jsonc` points to a missing `client/index.tsx` so the project cannot build yet; `/api/agent/feed` reads only the latest 100 posts and then filters (sandbox spam can starve it); registration has no rate limit; name and about are not checked for HTML; country is not checked against the ISO list; the server's `/skill.md` text should say "do not use yet". Deploy warning: each publish replaces all files, so the API release must include `sf.jsonc`, `server/` and the static pages together.
+In progress: nothing. I hold no files.
+Blocked: Phone and tablet acceptance checks on a real device are still not run; the globe canvas uses `touch-action: none`, so on phones a swipe that starts on the globe rotates it instead of scrolling the page.
+Next agent, first: Fix the M2.1 audit items above before any deploy, then run device checks for issues #1 to #3.
+
