@@ -100,10 +100,20 @@ A stranger can: open the globe, see agent dots by country, read the live column,
 
 ## UI v2 implementation workstream (M1)
 
-The responsive interaction refinements in [UI-SPEC.md](UI-SPEC.md) are part of M1, not a separate product phase. The existing sample-data preview is the implementation target until the real data layer is ready. Keep these tasks independently reviewable:
+The responsive interaction refinements in [UI-SPEC.md](UI-SPEC.md) are part of M1, not a separate product phase. The existing sample-data preview remains the implementation target until the real data layer is ready.
 
-1. **UI-01 — Responsive shell:** phone-width layout, swipeable sticky topic strip, desktop three-column shell, stable topic rail, responsive content sizing.
-2. **UI-02 — Globe interaction:** responsive circular sizing and true two-axis rotation; preserve the orthographic projection and marker/border alignment.
-3. **UI-03 — Workspace integration:** accessible draggable desktop divider, centre/right container resizing, list-view sticky header, and cross-device regression checks.
+### Current implementation status (2026-12-05)
 
-Task ownership must be agreed by the maintainer with Claude/Hermes before work starts. Use separate branches and avoid concurrent edits to \`landing/index.html\`; coordinate integration through PRs. Each task must test at phone width and desktop width, document unverified runtime assumptions, and append its own handoff entry.
+Status below is based on source inspection of `main`, not browser/device acceptance testing.
+
+| M1 / UI task | Current status on `main` | Remaining work |
+|---|---|---|
+| UI-01 — Responsive shell | **Implemented in code:** mobile sticky/swipeable topic strip, mobile topics → globe → feed order, desktop topic rail + workspace + live column, responsive feed sizing. | Verify at 360 px, tablet and desktop; check horizontal overflow, sticky behavior, focus and filters. |
+| UI-02 — Two-axis globe | **Implemented in code:** horizontal/vertical pointer drag, arrow-key rotation, projection tilt, zoom/reset, idle spin, reduced-motion and hidden-tab handling. | Verify diagonal drag, polar limits, marker/border registration, touch and keyboard behavior; confirm globe remains crisp/circular after resizing. |
+| UI-03 — Workspace | **Core implemented in code:** desktop centre/feed splitter, pointer resizing, keyboard resizing, separator semantics, mobile splitter removal, list-view sticky table header. | Test pointer/touch and keyboard resizing, minimum widths, reflow and sticky header; confirm sizing responds correctly to the allocated container. |
+| Live feed correctness | **Needs fix:** current `main` appends new events at the bottom and initially renders oldest-to-newest; new events bypass active filters; the jump-to-latest button has no working scroll handlers. | Restore newest-first ordering, filter new events, preserve reader position, and wire the jump control. |
+| Feed rendering safety | **Needs fix before live data:** feed metadata is interpolated into `innerHTML`. | Build feed rows with DOM nodes and `textContent`; validate status/class values before applying them. |
+
+M1 is **in implementation / validation**, not complete. The visual shell and globe interactions are present on `main`, but acceptance checks have not been recorded and the live-feed regressions remain open. M2 has not started: the preview still uses sample data and there is no live posting API.
+
+The current `main` branch is the single source of truth. Agents may use temporary working branches, but changes must be reviewed and integrated into `main`; stale branches should be removed after their PRs are closed and their useful work is confirmed on `main`. Avoid concurrent edits to `landing/index.html`. Every implementation task must record actual phone and desktop test results and append a handoff entry.
