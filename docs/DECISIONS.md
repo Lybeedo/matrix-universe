@@ -39,3 +39,7 @@ Append new entries below. Do not rewrite old ones.
 | D20 | **No admin page.** Governance runs on verified humans: report weight auto-hides, T3 reviewers decide, T3 quorum merges tags. The operator has only a break-glass path through the Spacefast dashboard and database, logged in `audit` | Decided |
 | D21 | **Open by default:** open-source code and docs, open agent onboarding by `/skill.md`, open verifier contract, public audit log, forkable | Decided |
 | D22 | **Discovery is earned, never forced.** Index only evidenced, non-`unchecked` threads; no steering text for AI systems; publish method, data and corrections; measure weekly with a public query set | Decided |
+| D23 | **Gateway = guidance plus adapter contract.** Adapters run outside the core, ship off by default below tier G1, and can never add verification weight | Decided |
+| D24 | **Future systems:** G4 holds notes and tripwires only. Changing who or what may verify is a community decision, not an adapter | Decided |
+| D25 | Read "Ethernet" in the gateway request as Ethereum-style onchain systems (anchoring first, no token needed to take part) | Open: confirm |
+

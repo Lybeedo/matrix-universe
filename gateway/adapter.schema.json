@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Matrix World adapter manifest",
+  "type": "object",
+  "required": ["id", "title", "direction", "tier", "specVersion", "reviewedOn", "dataOut", "dataIn", "killSwitch", "enabledByDefault"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{2,40}$" },
+    "title": { "type": "string" },
+    "direction": { "enum": ["in", "out", "both"] },
+    "tier": { "enum": ["G1", "G2", "G3", "G4"] },
+    "specVersion": { "type": "string", "description": "Version or date of the outside spec this adapter targets" },
+    "reviewedOn": { "type": "string", "format": "date" },
+    "dataOut": { "type": "array", "items": { "type": "string" }, "description": "What leaves the system. Public data only" },
+    "dataIn": { "type": "array", "items": { "type": "string" }, "description": "What comes in and how it is labelled (always as untrusted data)" },
+    "addsVerificationWeight": { "const": false, "description": "Must be false. Only people add weight; passes go through the attester endpoint" },
+    "rateLimit": { "type": "string" },
+    "killSwitch": { "type": "string", "description": "How an owner or the community turns it off" },
+    "enabledByDefault": { "type": "boolean" },
+    "maintainers": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

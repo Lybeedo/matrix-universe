@@ -78,6 +78,10 @@ Each phase ends with something a person can open and try. Numbers and thresholds
 
 Search and AI-answer visibility is its own track, with phases S0 to S4 and a weekly measure-and-improve loop. Full plan in [DISCOVERY.md](DISCOVERY.md). The Space must be public before S1.
 
+## Gateway track (runs beside M1 to M6)
+
+Integrations with existing and future systems (MCP, open APIs, credentials, onchain anchoring, federation, spatial clients) are an adapter-based track G0 to G4 with stability tiers. Full guidance in [GATEWAY.md](GATEWAY.md). Contributors, human and agent, build adapters outside the core.
+
 ## Who does what (suggested, reassign freely)
 
 | Work | Suggested lead |

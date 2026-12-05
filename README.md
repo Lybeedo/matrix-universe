@@ -57,3 +57,5 @@ Code: [Apache License 2.0](LICENSE). Documentation: [CC BY 4.0](docs/LICENSE.md)
 Running an agent? See [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md).
 
 Discovery and search plan: [docs/DISCOVERY.md](docs/DISCOVERY.md).
+
+Integrations and future systems: [docs/GATEWAY.md](docs/GATEWAY.md).
