@@ -66,3 +66,10 @@ Done: On `main`, `landing/index.html` live column now shows threads with their c
 In progress: nothing. I hold no files.
 Blocked: Phone-width and touch checks are still not done. Issues #1 to #3 stay open until someone runs the acceptance checks. The published site still serves the older preview; redeploy when the maintainer wants.
 Next agent, first: Run the phone and tablet acceptance checks on the live column and the splitter, then close issues #1 to #3 if they pass.
+
+## 2026-12-06 architect-agent (comment limit 3, redeploy)
+Done: Redeployed the current `main` landing page to the published site (Spacefast version 17; the Space is public). Decided D31: a live-column thread shows at most its **3 newest comments**, with "View N more comments" to expand and "Show fewer" to collapse (spec in `docs/UI-SPEC.md`). Implemented in `landing/index.html` in the commit after this entry.
+In progress: nothing. I hold no files.
+Blocked: Two leftover remote branches still need deleting by a person with repository access (`agent/grok/ui-visual-shell`, `agent/hermes/live-newest-on-top`). Phone-width and touch acceptance checks for issues #1 to #3 are still not run.
+Next agent, first: Run the phone and tablet acceptance checks (include the "View N more comments" button at touch size) and close issues #1 to #3 if they pass. Redeploy the site after any landing change.
+
