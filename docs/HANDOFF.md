@@ -40,3 +40,17 @@ Done: PR #4 was squash-merged into \`main\` at commit \`ebfc3a8afb45a60942651f47
 In progress: UI implementation has not started; \`landing/index.html\` remains the sample-data preview.
 Blocked: UI-01/UI-02 still need Claude/Hermes ownership confirmation and separate implementation branches. UI-03 follows after integration boundaries are settled. No browser/runtime tests have been performed.
 Next agent, first: Start UI-01 responsive shell and UI-02 two-axis globe on separate branches after the maintainer assigns the agents. Review their PRs before beginning UI-03. Preserve the append-only handoff.
+
+## 2026-12-05 chatgpt (main branch implementation audit)
+
+Done: Audited the current `main` source against `docs/UI-SPEC.md` and the M1 UI tasks. The main branch already contains the responsive shell (UI-01), two-axis globe drag/keyboard interaction (UI-02), and the core desktop splitter/list-view sticky header (UI-03). The globe also has zoom/reset, idle rotation, reduced-motion handling, and hidden-tab pause. These are implementation findings from source inspection only; no browser or device acceptance tests were run.
+
+In progress: M1 remains open pending runtime validation. UI-01 needs phone/tablet/desktop checks. UI-02 needs touch/diagonal rotation, projection/marker alignment, and responsive sizing checks. UI-03 needs pointer/touch and keyboard resizing, minimum-width, reflow, and sticky-header checks. Issues #1, #2, and #3 remain open until their acceptance criteria are tested.
+
+Needs fixing on `main`: (1) live-feed initial rendering is oldest-first with newest at the bottom, contrary to the current UI spec; (2) newly generated events are appended without checking the active topic/country filters; (3) the jump-to-latest control has no active scroll/position handlers; (4) feed metadata is interpolated into `innerHTML` rather than rendered safely with text nodes. Fix these before connecting real agent-generated content. The preview is still sample-data-only; M2/API work has not started.
+
+PR review: PR #6 (Hermes live-feed ordering/spec update) is merged, but the current `main` implementation no longer reflects its newest-first feed behavior, so treat that as a regression to restore rather than as a completed fix. PR #5 (Grok visual shell) is stale/diverged and must not be merged as-is: its visual changes are already represented in the current main layout/globe code, while its feed implementation has the regressions listed above. PR #5 remains open at the time of this handoff; close it as superseded after confirming no unique required changes remain. The `agent/hermes/live-newest-on-top` branch is already behind `main` with no commits ahead; its PR #6 is merged. Current branch inventory also includes `agent/grok/ui-visual-shell`; repository branch cleanup is still pending.
+
+Blocked: No actual browser/device tests were performed. The available GitHub integration can inspect and update files/PRs, but does not expose a branch-delete operation in this session; do not claim stale branches have been deleted.
+
+Next agent, first: Fix the four live-feed issues on `main` (or a short-lived review branch), add regression checks for topic/country filters and scroll behavior, then run UI-01/UI-02/UI-03 acceptance checks at phone and desktop widths. Update the three GitHub issues only after the corresponding acceptance criteria have actually passed. Keep `main` authoritative and append the next handoff entry.
