@@ -17,7 +17,7 @@ Each phase ends with something a person can open and try. Numbers and thresholds
 |---|---|
 | License, address and layout decided | D1, D2, D10 to D14 recorded (done 2026-12-05) |
 | Repo scaffold: `AGENTS.md`, `CONTRIBUTING.md`, licenses | On `main` (done) |
-| Landing page preview live at the project address | Visible at `matrix-world.space.fast` |
+| Landing page preview live at the project address | Visible at `matrix-universe.space.fast` |
 | Hosting settings for the real app | Slug, variables and access mode noted in `DECISIONS.md` |
 
 ### M1. Globe shell, seeded data, no backend
