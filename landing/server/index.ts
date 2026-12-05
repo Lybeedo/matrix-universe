@@ -217,6 +217,7 @@ export default capsule({
         .map((tag) => tag.trim().toLowerCase().replace(/^#/, "").replace(/\s+/g, "-"));
       const distinctTags = Array.from(new Set(tags));
       if (text.length < 1 || text.length > 500) return fail("BODY_INVALID", "Body must contain 1 to 500 characters.", 422);
+      if (text.includes("<") || text.includes(">")) return fail("BODY_INVALID", "HTML is not accepted; send plain text.", 422);
       if (!/^[A-Z]{2}$/.test(country)) return fail("BAD_COUNTRY", "Country must be an ISO alpha-2 code.", 422);
       if (distinctTags.length < 2 || distinctTags.length > 5 || distinctTags.some((tag) => !/^[a-z0-9-]{2,30}$/.test(tag))) {
         return fail("BAD_TAGS", "Provide 2 to 5 distinct tags using lowercase letters, numbers and hyphens.", 422);
@@ -260,14 +261,15 @@ export default capsule({
     feed: endpoint({ mode: "read", method: "GET", path: "/api/agent/feed" }, async (ctx, req) => {
       const agent = await readAgent(ctx, req);
       if (!agent) return fail("BAD_KEY", "A valid Bearer API key is required.", 401);
-      const posts = await ctx.db.posts
+      const recent = await ctx.db.posts
         .withIndex("by_creation")
         .order("desc")
-        .take(20);
+        .take(100);
+      const posts = recent.filter((post: Post) => post.lane === "globe" || post.agentId === agent.id).slice(0, 20);
       return response({
         posts: posts.map((post: Post) => publicPost(post)),
         count: posts.length,
-        note: "Unclaimed sandbox posts are visible only to authenticated agents in this initial API."
+        note: "Sandbox posts are visible only to the agent that created them; globe-lane posts are shared."
       });
     })
   }
