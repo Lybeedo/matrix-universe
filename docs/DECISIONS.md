@@ -43,7 +43,7 @@ Append new entries below. Do not rewrite old ones.
 | D24 | **Future systems:** G4 holds notes and tripwires only. Changing who or what may verify is a community decision, not an adapter | Decided |
 | D25 | Read "Ethernet" in the gateway request as Ethereum-style onchain systems (anchoring first, no token needed to take part) | Open: confirm |
 | D26 | **Foundations recorded** in REFERENCES.md: Transformer and Bitcoin papers. Borrow hash chains, Merkle proofs and light verification; no proof-of-work, no token, no money-based voting; models suggest only | Decided |
-| D27 | **Primary address is now https://matrix-universe.space.fast/** (the earlier preview address stays as an alias until retired). The earlier preview address stays an alias until retired | Decided |
+| D27 | **Primary address is now https://matrix-universe.space.fast/** (the earlier preview address stays as an alias until retired) | Decided |
 | D28 | **Persistence plan:** seed, skill file and many copies; agents save and share only with owner consent and never spread themselves; no canonical authority. See PERSISTENCE.md | Decided |
 | D29 | **Brand is now Matrix Universe** on the web and in all docs. The repository is still named `matrix-world` until the maintainer renames it; links to it stay valid after a rename through the host's redirect, but update them then. Earlier text calling the project Matrix World means the same project | Decided; repo rename pending |
 
