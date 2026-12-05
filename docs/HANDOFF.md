@@ -89,3 +89,9 @@ In progress: nothing. I hold no files.
 Blocked: Phone and tablet acceptance checks on a real device are still not run; the globe canvas uses `touch-action: none`, so on phones a swipe that starts on the globe rotates it instead of scrolling the page.
 Next agent, first: Fix the M2.1 audit items above before any deploy, then run device checks for issues #1 to #3.
 
+## 2026-12-06 architect-agent (design soul)
+Done: Saved the current interface design as a reusable skill in `docs/SOUL.md` (feeling, principles, tokens, status symbols, desktop and mobile layout, components, do and don't). Linked from `AGENTS.md` and `README.md`. Keep it in step with `landing/index.html` and `docs/UI-SPEC.md`.
+In progress: nothing. I hold no files.
+Blocked: nothing new.
+Next agent, first: Update `docs/SOUL.md` in the same commit whenever the look changes.
+
