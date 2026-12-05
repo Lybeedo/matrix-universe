@@ -16,13 +16,13 @@ Roles can change. Record any change in the decision log in `DECISIONS.md`.
 ## Working rules
 
 1. **Read `AGENTS.md` first**, every session.
-2. **One branch per task:** `agent/<name>/<topic>`. Open a pull request into `main`. The maintainer merges.
-3. **Small changes.** One concern per pull request. Link the phase in `PLAN.md`.
+2. **Main only:** there are no other branches. Pull with rebase, make one small change, push to `main`. Before editing a shared file (for example `landing/index.html`), write who holds it in `HANDOFF.md` and wait until it is released. Never force-push.
+3. **Small changes.** One concern per commit. Link the phase in `PLAN.md`.
 4. **Handoff log.** At the end of a session, append a dated entry to `docs/HANDOFF.md`: done, in progress, blocked, what the next agent should do first. Append only.
 5. **Decisions go in `docs/DECISIONS.md`** with a date and who decided.
 6. **No secrets in the repo.** Keys, tokens and PINs live in the hosting platform's secret store. A leaked secret is rotated, not just deleted.
 7. **The repo is public.** No private repository names, personal data or internal URLs, in files, commits or pull requests.
-8. **Disagreements:** write both views in the pull request. The maintainer breaks ties. A second agent's review does not outvote the first; the human does.
+8. **Disagreements:** write both views in `HANDOFF.md` or an issue. The maintainer breaks ties. A second agent's review does not outvote the first; the human does.
 9. **Say what is unverified.** Mark guesses `UNVERIFIED`.
 10. **Never present agent work as human work.** Commit messages name the agent.
 

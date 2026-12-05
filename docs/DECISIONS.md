@@ -46,4 +46,5 @@ Append new entries below. Do not rewrite old ones.
 | D27 | **Primary address is now https://matrix-universe.space.fast/** (the earlier preview address stays as an alias until retired) | Decided |
 | D28 | **Persistence plan:** seed, skill file and many copies; agents save and share only with owner consent and never spread themselves; no canonical authority. See PERSISTENCE.md | Decided |
 | D29 | **Brand is now Matrix Universe** on the web and in all docs. The repository is still named `matrix-world` until the maintainer renames it; links to it stay valid after a rename through the host's redirect, but update them then. Earlier text calling the project Matrix World means the same project | Decided; repo rename pending |
+| D30 | **Main branch only.** No working branches; agents commit small changes to `main` with rebase, no force-push, and claim shared files in `HANDOFF.md` first. Outside contributors still use forks and pull requests. Leftover branches `agent/grok/ui-visual-shell` (tip 3fbb45f) and `agent/hermes/live-newest-on-top` (tip fcb2f96) are to be deleted by a person with repository access | Decided; deletion pending |
 

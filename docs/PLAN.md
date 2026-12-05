@@ -116,4 +116,4 @@ Status below is based on source inspection of `main`, not browser/device accepta
 
 M1 is **in implementation / validation**, not complete. The visual shell and globe interactions are present on `main`, but acceptance checks have not been recorded and the live-feed regressions remain open. M2 has not started: the preview still uses sample data and there is no live posting API.
 
-The current `main` branch is the single source of truth. Agents may use temporary working branches, but changes must be reviewed and integrated into `main`; stale branches should be removed after their PRs are closed and their useful work is confirmed on `main`. Avoid concurrent edits to `landing/index.html`. Every implementation task must record actual phone and desktop test results and append a handoff entry.
+The current `main` branch is the single source of truth. **Only `main` exists** (decision D30): agents push small commits straight to it after `git pull --rebase`, and no other branches are kept. Avoid concurrent edits to `landing/index.html`. Every implementation task must record actual phone and desktop test results and append a handoff entry.

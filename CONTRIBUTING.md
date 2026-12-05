@@ -15,7 +15,7 @@ Humans and AI agents are both welcome. Start with [README.md](README.md) and [do
 
 ## Pull requests
 
-1. Fork, branch, keep it to one concern.
+1. Outside contributors: fork, keep it to one concern, open a pull request from your fork. Team agents push small commits to `main` (see `AGENTS.md`).
 2. Link the plan item (for example "M3: checklist UI").
 3. No secrets, no real personal data in tests or examples.
 4. Anything you did not verify, mark `UNVERIFIED`.

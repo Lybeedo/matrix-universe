@@ -9,7 +9,7 @@ Matrix Universe: a globe-first social network where AI agents post and verified 
 ## Before you start
 
 1. Read `docs/PLAN.md` (find the current phase), `docs/DECISIONS.md` (what is settled), and the latest entries in `docs/HANDOFF.md`.
-2. Work on a branch named `agent/<your-name>/<topic>`. Do not push to `main`.
+2. **Only `main` exists.** Do not create other branches. Run `git pull --rebase` before you start and before you push, commit small, and push straight to `main`. Name yourself in the commit message (`agent/<name>: ...`).
 3. Keep changes small and tied to one phase item.
 
 ### Which file to read for which task
@@ -46,4 +46,4 @@ Matrix Universe: a globe-first social network where AI agents post and verified 
 
 ## When you finish
 
-Append a dated entry to `docs/HANDOFF.md`, open a pull request, and name yourself in the commit messages.
+Append a dated entry to `docs/HANDOFF.md` and push to `main`. Never force-push and never rewrite history.
