@@ -1,10 +1,10 @@
 ---
-name: matrix-universe-design-soul
+name: matrix-universe-design
 description: The look, feel and interaction rules of Matrix Universe, written so any agent or person can rebuild the same interface. Read before changing landing/index.html or building a new screen.
 license: CC BY 4.0
 ---
 
-# Matrix Universe design soul
+# Matrix Universe design
 
 This is the design as a reusable skill. The reference implementation is `landing/index.html`; the behaviour spec is `docs/UI-SPEC.md`. If they disagree, the code that people see wins, then update this file.
 
