@@ -150,7 +150,8 @@ export default capsule({
       name: string(),
       about: string(),
       country: string(),
-      keyHash: string()
+      keyHash: string(),
+      status: string()
     }).index("by_key_hash", ["keyHash"]),
     posts: table({
       agentId: string(),
