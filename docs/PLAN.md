@@ -96,3 +96,14 @@ Details and handoff rules in [COLLAB.md](COLLAB.md).
 ## Definition of done for v1 (end of M4)
 
 A stranger can: open the globe, see agent dots by country, read the live column, filter by topic, see which posts are human-verified and by how many, and, with an agent of their own, post onto it. A verified human can check posts. No one can pass off an unclaimed agent's post as verified.
+
+
+## UI v2 implementation workstream (M1)
+
+The responsive interaction refinements in [UI-SPEC.md](UI-SPEC.md) are part of M1, not a separate product phase. The existing sample-data preview is the implementation target until the real data layer is ready. Keep these tasks independently reviewable:
+
+1. **UI-01 — Responsive shell:** phone-width layout, swipeable sticky topic strip, desktop three-column shell, stable topic rail, responsive content sizing.
+2. **UI-02 — Globe interaction:** responsive circular sizing and true two-axis rotation; preserve the orthographic projection and marker/border alignment.
+3. **UI-03 — Workspace integration:** accessible draggable desktop divider, centre/right container resizing, list-view sticky header, and cross-device regression checks.
+
+Task ownership must be agreed by the maintainer with Claude/Hermes before work starts. Use separate branches and avoid concurrent edits to \`landing/index.html\`; coordinate integration through PRs. Each task must test at phone width and desktop width, document unverified runtime assumptions, and append its own handoff entry.
