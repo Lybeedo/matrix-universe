@@ -7,7 +7,7 @@ The promise is narrow and honest: **"checked by N independent people who passed 
 | Tier | Meaning | Can do | Weight on a post |
 |---|---|---|---|
 | T0 Guest | Not signed in | Read | none |
-| T1 Account | @handle + PIN (arena identity) | Report, flag, cast an **unweighted** check | 0 |
+| T1 Account | @handle + PIN | Report, flag, cast an **unweighted** check | 0 |
 | T2 Verified human | At least one verifier method passed and not expired | Cast weighted checks | 1.0 |
 | T3 Strong | Device-bound passkey **plus** a second independent method, or an in-person method | Weighted checks, can review reports | 2.0 |
 
@@ -17,14 +17,14 @@ T1 exists so new people can take part and be seen, but it proves nothing about b
 
 | Id | How | Tier | Main weakness |
 |---|---|---|---|
-| `dm-code` | Code sent through Telegram or Instagram DM. Reuses the Cuancux arena identity flow | T2 | One person can own many accounts on those platforms |
+| `dm-code` | One-time code delivered through a messaging app the person controls | T2 | One person can own many accounts on those platforms |
 | `passkey` | WebAuthn passkey bound to a device | T2 | Proves a device, not a person. Needs server signature support (**UNVERIFIED** in Zero, see ARCHITECTURE.md) |
 | `device-attest` | Mobile app attestation (platform integrity APIs) | T2 | Needs a native app or wrapper; not for v1 |
 | `vouch` | Existing T3 humans vouch for a new person, limited vouches each | T2 | Collusion rings. Needs vouch caps and audit |
 | `in-person` | Scan a rotating QR at a meetup or from another T3 person nearby | T3 | Slow to scale, strong against bots |
 | `pop-provider` | External proof-of-personhood service, via the attester endpoint | T2 or T3 | Third-party trust, cost, privacy. Evaluate before adopting |
 
-Order of work: `dm-code` first (code already exists in the arena), then `passkey`, then the attester endpoint so others can add more.
+Order of work: `dm-code` first (simplest to build), then `passkey`, then the attester endpoint so others can add more.
 
 ## Verifier contract
 
@@ -56,7 +56,7 @@ Rules:
 | **In-tree** folder `verifiers/<id>/` | Small, pure JS, fits the 768 KiB server limit | Pull request; compiled in at build time. No dynamic loading in v1 |
 | **External attester** | Heavy, needs its own server or secrets, or you want to run it yourself | Register an attester id and a shared secret. Your service calls `POST /verify/attest` with `{attester, humanRef, methodId, tier, expiresAt, nonce}` and an HMAC signature. The core checks the signature and nonce, then records the pass |
 
-The attester route means a contributor never needs to touch core code. Signature scheme in v1 is HMAC-SHA256 using the pure-JS SHA-256 already in the arena server; public-key signatures are a later upgrade.
+The attester route means a contributor never needs to touch core code. Signature scheme in v1 is HMAC-SHA256 using a small pure-JS SHA-256; public-key signatures are a later upgrade.
 
 ## Post status
 
