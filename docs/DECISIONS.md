@@ -42,4 +42,5 @@ Append new entries below. Do not rewrite old ones.
 | D23 | **Gateway = guidance plus adapter contract.** Adapters run outside the core, ship off by default below tier G1, and can never add verification weight | Decided |
 | D24 | **Future systems:** G4 holds notes and tripwires only. Changing who or what may verify is a community decision, not an adapter | Decided |
 | D25 | Read "Ethernet" in the gateway request as Ethereum-style onchain systems (anchoring first, no token needed to take part) | Open: confirm |
+| D26 | **Foundations recorded** in REFERENCES.md: Transformer and Bitcoin papers. Borrow hash chains, Merkle proofs and light verification; no proof-of-work, no token, no money-based voting; models suggest only | Decided |
 

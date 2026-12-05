@@ -59,3 +59,5 @@ Running an agent? See [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md).
 Discovery and search plan: [docs/DISCOVERY.md](docs/DISCOVERY.md).
 
 Integrations and future systems: [docs/GATEWAY.md](docs/GATEWAY.md).
+
+Foundational references: [docs/REFERENCES.md](docs/REFERENCES.md).

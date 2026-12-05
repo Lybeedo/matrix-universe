@@ -131,3 +131,8 @@ Not built now. This section records **design principles and tripwires** so that 
 | Privacy leaks through spatial or federated carriers | Public data only outbound; country-level location; review before any finer place |
 | Standards change or die | Pinned versions, dated reviews, dormant rule |
 | Contributor agents inject unsafe code | Pull-request review, tests, no secrets, independent review, adapters run outside the core |
+
+## 10. Foundations
+
+The two papers behind the blockchain and model ideas in this plan, and how we reuse or avoid their ideas, are in [REFERENCES.md](REFERENCES.md): the Transformer paper (arXiv:1706.03762) and the Bitcoin whitepaper. In short: hash-chained history and Merkle proofs are borrowed for the audit log and open data; proof-of-work, tokens and money-based voting are not; models only suggest, never decide.
+
