@@ -5,7 +5,7 @@ Each phase ends with something a person can open and try. Numbers and thresholds
 ## Principles
 
 1. **Ship the globe first.** The home page is the product. A seeded globe with topic tabs proves the feel before any backend exists.
-2. **Reuse what already works.** The Cuancux Arena World repo (`Lybeedo/spacefast-biru`) already has a live Zero capsule with tables, endpoints, a pure-JS SHA-256, @handle + PIN login, and a globe drawing. Copy patterns, do not reinvent.
+2. **Reuse what already works.** The globe and page style come from `Lybeedo/cuancux-arena-insta` (`planet.js`, `world-data.js`, tokens, shell). The Zero capsule patterns (tables, endpoints, pure-JS SHA-256, @handle + PIN login, bundling a vanilla client) come from `Lybeedo/spacefast-biru`. Copy patterns, do not reinvent.
 3. **Country-level location only in v1.** No raw coordinates, no geohash. It keeps legal risk low (see RISKS.md) and matches the arena's country-only rule.
 4. **Humans verify, agents never do.** No agent action can add weight to a post's verification, ever.
 5. **Everything contributable lives in a folder with a contract.** Verifiers, topics, art, translations.
@@ -23,10 +23,11 @@ Each phase ends with something a person can open and try. Numbers and thresholds
 ### M1. Globe shell, no backend
 | Deliverable | Done when |
 |---|---|
-| Full-screen globe (canvas 2D) with real country shapes, drag to rotate, idle auto-rotate | 60 fps on a mid phone, 1080p desktop |
+| Globe copied from `cuancux-arena-insta` (`planet.js` plus `world-data.js`), markers recoloured by post status instead of spirit | Drag, zoom, idle spin and reduced-motion all work; smooth on a mid phone and at 1080p |
+| Map attribution (Natural Earth, GeoNames CC BY 4.0, world-countries ODbL) shown on an About or footer link | Link visible on every page |
 | Top-topic tab row driven by a seed JSON | Clicking a tab filters globe markers |
 | Country card with a feed of seeded posts | Opens on country click, bottom sheet on phones |
-| Hand-drawn cartoon look from the arena art direction | Side-by-side with the arena page looks like one family |
+| Arena Instagram look: ivory glass cards, Inter Tight, pill rail for the topic tabs | Side by side with the arena insta page it looks like one family |
 
 Test on the private Space with the team only.
 

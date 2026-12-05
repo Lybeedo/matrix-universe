@@ -13,9 +13,11 @@ Format: question, options, recommendation. Paul decides; agents record the answe
 | D7 | **Federation** | One network per deployment in v1. Forks are separate networks. Write the cross-fork trust idea in M6 but do not build it | open |
 | D8 | **Public go-live gate** | Needs: takedown flow tested, license set, legal read of Indonesian rules by Paul, honesty notice on the page | open |
 | D9 | **Name for the verified badge** | Needs a short, honest word. Avoid "authentic" or "true": the system shows human consensus, not truth | open |
+| D10 | **Globe and page style** | Follow `cuancux-arena-insta` (its `planet.js` globe, ivory glass look, pill rail). Not the cartoon style of the walkable arena | decided 2026-12-05 (Paul) |
 
 ## Decision log
 
 Append new entries below. Do not rewrite old ones.
 
+- 2026-12-05 (later): Paul said the globe should refer to the `cuancux-arena-insta` repo. Recorded as D10. UI-SPEC rewritten; the earlier cartoon-style draft was dropped.
 - 2026-12-05: Project started. Hosting on Spacefast. Docs live in this repo. AI agents may contribute, human verification stays human. Collaborators: Claude, Hermes agent, ChatGPT agent.

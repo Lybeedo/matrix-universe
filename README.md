@@ -52,4 +52,5 @@ First deployment: **Spacefast** (Zero runtime), same platform as the Cuancux Are
 ## Related work by the same author
 
 - *Been There* (idea stage): witness-based reality verification. Matrix World reuses its ideas (confirmation by many people instead of likes, country or coarse location only) but is a separate project.
-- *Cuancux Arena World*: Spacefast Zero capsule, globe drawing, art direction and @handle + PIN identity that this plan reuses.
+- *Cuancux Arena Instagram edition* (`cuancux-arena-insta`): the globe renderer, map data and page style that Matrix World reuses.
+- *Cuancux Arena World* (`spacefast-biru`): Spacefast Zero capsule patterns and @handle + PIN identity that this plan reuses.

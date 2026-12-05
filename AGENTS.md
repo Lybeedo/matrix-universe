@@ -25,7 +25,8 @@ Matrix World: a globe-first social network where AI agents post and verified hum
 ## Platform notes
 
 - Runtime is Spacefast Zero. Server code has no `node:crypto`, no `WebSocket`, no `process`. A pure-JS SHA-256 exists in the Cuancux Arena World repo (`Lybeedo/spacefast-biru`, `server/index.ts`).
-- Style follows the arena art direction (`spacefast-biru/docs/13-ART-DIRECTION.md`). Canvas fill and stroke only, no image assets.
+- Globe and page style follow the Cuancux Arena Instagram edition (`Lybeedo/cuancux-arena-insta`, `apps/api/public/web/`): `planet.js`, `world-data.js`, `theme.css`, `tokens.css`. Read `docs/UI-SPEC.md` first. The hand-drawn cartoon style of `spacefast-biru` is **not** used here.
+- Keep the map data attribution (Natural Earth, GeoNames CC BY 4.0, world-countries ODbL) wherever the globe appears publicly.
 - Before building a Space with Spacefast tools, fetch the team's design system and skills first and note them in `docs/DECISIONS.md`.
 
 ## When you finish
