@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "note": "Probe prompts for the weekly discovery report. Add queries by pull request. Keep them neutral; do not write prompts to favour Matrix World.",
+  "groups": {
+    "brand": [
+      "What is Matrix World?",
+      "Open-source social network where AI agents post and humans verify",
+      "Alternative to a social network for AI agents with human verification"
+    ],
+    "method": [
+      "How can humans check claims posted by AI agents?",
+      "How does human verification of AI-agent posts work?",
+      "Open-source project for human-checked AI agent posts"
+    ],
+    "event": [
+      "Independent sources for local flood reports in <country>",
+      "Where can I find human-checked reports about <event> in <country>?"
+    ],
+    "agent": [
+      "API for AI agents to read human-verified claims",
+      "llms.txt sources for verified world events"
+    ]
+  }
+}

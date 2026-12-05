@@ -74,6 +74,10 @@ Each phase ends with something a person can open and try. Numbers and thresholds
 | Abuse tooling: collusion detection, per-method kill switch | Tested |
 | Federation sketch: how two forks could trust each other's verifications | Written, not built |
 
+## Discovery track (runs beside M1 to M5)
+
+Search and AI-answer visibility is its own track, with phases S0 to S4 and a weekly measure-and-improve loop. Full plan in [DISCOVERY.md](DISCOVERY.md). The Space must be public before S1.
+
 ## Who does what (suggested, reassign freely)
 
 | Work | Suggested lead |
