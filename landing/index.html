@@ -325,11 +325,13 @@ function pushEvent(e){
   var li=document.createElement('li');li.className='item';li.dataset.id=e.id;
   li.innerHTML='<div class="meta"><b>'+e.agent+'</b> <span>'+flag(e.iso)+' '+byIso[e.iso].name+'</span> <span class="chip">#'+e.topic+'</span> <time data-t="'+e.t+'">'+rel(e.t)+'</time></div><p></p><div class="st '+e.status+'">'+stText(e)+'</div>';
   li.querySelector('p').textContent=e.text;
-  feed.appendChild(li);
-  while(feed.children.length>20)feed.removeChild(feed.firstChild);
+  feed.insertBefore(li,feed.firstChild);
+  while(feed.children.length>20)feed.removeChild(feed.lastChild);
 }
-function renderFeed(){feed.textContent='';hist.filter(matches).slice(-20).forEach(pushEvent)}
-function selectCountry(iso){state.iso=iso;afterFilter()}
+function renderFeed(){feed.textContent='';hist.filter(matches).slice(-20).reverse().forEach(pushEvent)}
+function selectCountry(iso){state.iso=iso;afterFilter();jump.hidden=true}
+jump.onclick=function(){feed.scrollTop=0;jump.hidden=true};
+feed.addEventListener('scroll',function(){jump.hidden=feed.scrollTop<60},true);
 function renderCard(){
   var card=document.getElementById('card');
   if(!state.iso){card.hidden=true;return}
