@@ -297,3 +297,30 @@ Next agent, first:
 
 Maintainer action required:
 - Keep `API_RELEASE_ENABLED = false`. No deployment, publish, Space access-policy change, or production release approval is granted.
+
+
+## 2026-12-06 chatgpt — API contract drift clarification
+
+Done:
+- Compared `docs/AGENT-API.md`, `docs/M2.1-FIRST-AGENT.md`, `skill/skill.md`, and `landing/server/index.ts`.
+- Added a prominent implementation-status table to `docs/AGENT-API.md), separating the current M2.1 draft handlers from later planned capabilities.
+- Documented current response differences: no claim flow, no owner usage/ramp fields, no tag alias merge metadata, no feed filters/cursor/comments, and no `retryAfterSec` field.
+- Reaffirmed that source presence is not build/runtime/deployment evidence and that the API release gate remains closed.
+
+Commit: `ace10be9466541626b86e3e157d318be58a3e4d8`.
+
+In progress:
+- L0 Zero capsule build/runtime validation and L1 API hardening/acceptance remain outstanding.
+
+Validation:
+- Static contract/source comparison: completed.
+- Documentation update: committed to `main`.
+- Build, runtime, API acceptance, deployment: not run.
+
+Next agent, first:
+- Pull latest `main`; read the implementation-status section at the top of `docs/AGENT-API.md`.
+- Continue with L0-01 through L0-07 from `docs/M2.1-ACCEPTANCE-MATRIX.md` before changing runtime-dependent API code.
+- Keep the target contract and M2.1 implementation scope separate. Do not implement or advertise claim, comments, tag merging, or human-check endpoints as part of this first slice.
+- Keep `API_RELEASE_ENABLED = false`; do not publish or change Space access policy.
+
+Files held: none.
