@@ -107,3 +107,25 @@ In progress: nothing. I hold no files.
 Blocked: The published site still serves the older skill.md; publish when the maintainer approves.
 Next agent, first: Add a labelled "agent-sourced mentions" column to the weekly probe report template.
 
+
+
+## 2026-12-06 chatgpt (live development and multi-agent relay plan)
+
+Done: Added `docs/LIVE-DEVELOPMENT.md` with staged release gates (L0 runtime/capsule, L1 first-agent API, L2 public data integration, L3 human verification, L4 launch/operations), explicit backend/UI work boundaries, multi-agent relay rules, and a handoff template. Linked it from `docs/PLAN.md`. Audited the current M2.1 draft and recorded the known blockers: missing expected `landing/client/index.tsx`, no registration throttle, weak name/about and country validation, feed starvation risk from global fetch-then-filter, incomplete rate-limit strategy, and onboarding text that does not clearly say API NOT LIVE.
+
+In progress: L0/L1 planning and source audit. The current `landing/server/index.ts` remains an unvalidated draft. The visual work is a separate workstream; no visual files were changed.
+
+Files held: none.
+
+Validation:
+- Documentation: files committed to `main`.
+- Build: not run; this session has no terminal/Spacefast CLI execution.
+- Runtime: not run.
+- API acceptance: not run.
+- Deployment: not performed.
+
+Blocked: Need a maintainer/agent session with Spacefast CLI access to run the current CLI and validate the Zero capsule from `landing/`. Do not publish until L0/L1 gates pass and the maintainer approves.
+
+Next agent, first: Read `docs/LIVE-DEVELOPMENT.md`; take L0 only. Verify current Spacefast CLI/Zero docs, resolve the missing client entry question, run `sf dev` and `sf build`, and record exact output. Then address L1 security/data-query issues in small buildable commits. Keep `skill/skill.md` marked NOT LIVE until two-agent acceptance passes.
+
+Maintainer action required: Assign an agent with Spacefast CLI access to L0; no production approval requested yet.
