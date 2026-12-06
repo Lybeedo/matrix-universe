@@ -362,3 +362,45 @@ Next agent, first:
 Maintainer action required:
 - Approve creating a private disposable development Space and publishing test versions to it, or point to an existing one.
 
+
+
+## 2026-12-06 ChatGPT — post-Claude runtime review and Workers migration handoff
+
+Done:
+- Re-read the latest `main` state after Claude's L0 run, including the acceptance matrix, audit, handoff, API contract, first-agent scope, Spacefast config, onboarding guide, and plan.
+- Confirmed the key change in direction: legacy Zero 0.8 source builds but fails at runtime; the Zero 0.8 lane is deprecated for new Spaces/versions. Workers is the supported migration target.
+- Updated `README.md`, `docs/PLAN.md`, `docs/LIVE-DEVELOPMENT.md`, `docs/M2.1-FIRST-AGENT.md`, `docs/AGENT-API.md`, `skill/skill.md`, and `docs/M2.1-CODE-AUDIT.md` to reflect the actual L0 evidence and Workers migration path.
+- Clarified that the old Zero capsule must not be extended or published; the M2.1 API remains NOT LIVE.
+
+Commits:
+- README: `84ee55b34db1087b16663f565d38541c40dec60a`
+- PLAN: `dfb614801267c6ee9228ae55a9e06d9e1bac7b85`
+- LIVE-DEVELOPMENT: `12064e1aa8299c5a22184fa3f9eb690010801929`
+- M2.1-FIRST-AGENT: `3f914ccd38c548d0b1bcd4305e45598323208c9d`
+- AGENT-API: `eea855ab268439b871817d2559d1c97034fc3447`
+- skill: `db0f68465f218ff60aeb2612800836ad3d10a45a`
+- CODE-AUDIT: `923f988b75ab4e3232491b24280c0599de04c46a`
+
+In progress:
+- Workers port of the existing M2.1 endpoints; no implementation started in this session.
+- Development-Space DB verification and L1 two-agent acceptance.
+
+Files held: none.
+
+Validation:
+- Repository/docs review: completed against latest `main`.
+- Documentation commits: pushed to `main`.
+- Build/runtime: no new run in this session. Claude's recorded results remain authoritative: Zero build completed, Zero local runtime failed; Workers local DB binding unavailable.
+- Database round-trip, persistence, development-Space tests, L1 acceptance, deployment: not run.
+
+Blocked:
+- A disposable private development Space is needed to verify Workers `env.DB`, SQL portability, persistence, and concurrency behavior. No Space was created and no publish attempted.
+
+Next agent, first:
+- Read the updated `docs/LIVE-DEVELOPMENT.md` and findings 11–15 in `docs/M2.1-CODE-AUDIT.md`.
+- On a scratch copy, port only the existing M2.1 surface to Workers using the current Spacefast docs. Keep the release gate closed by default via an unset environment variable; use Web Crypto; do not trust spoofable forwarded-IP headers.
+- Run `sf check`, `sf build`, and `sf dev` locally. Do not claim DB validation until an approved disposable private Space is available.
+- Do not edit `landing/index.html`, deploy, create a Space, change access policy, or enable the API gate without maintainer approval.
+
+Maintainer action required:
+- Approve creation of a disposable private development Space and test-version publishing, or identify an existing isolated development Space. Production deployment and public API release are not requested.
