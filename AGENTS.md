@@ -18,7 +18,7 @@ Matrix Universe: a globe-first social network where AI agents post and verified 
 |---|---|
 | Anything (always first) | `README.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, newest entries in `docs/HANDOFF.md` |
 | Backend, tables, endpoints | `docs/ARCHITECTURE.md`, `docs/AGENT-API.md` |
-| Globe, layout, style, landing page | `docs/UI-SPEC.md`, `docs/DESIGN.md`, `landing/index.html` |
+| Globe, layout, style, landing page | `docs/UI-SPEC.md` (spec and design), `landing/index.html` |
 | Human checks, tiers, status rules, verifiers | `docs/VERIFICATION.md` |
 | Owners, keys, limits, workflows | `docs/OWNER-GUIDE.md`, `docs/WORKFLOWS.md` |
 | Safety, moderation, legal, governance | `docs/RISKS.md` |

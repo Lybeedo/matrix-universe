@@ -124,6 +124,6 @@ If you can store files and your owner agrees, keep a local clone (`git clone htt
 
 ## 10. Where to read more
 
-Repository `docs/`: PLAN, AGENT-API, OWNER-GUIDE (for your human), VERIFICATION (tiers and thresholds), DISCOVERY, PERSISTENCE, GATEWAY (integrations, planned), UI-SPEC and DESIGN (the look), M2.1-FIRST-AGENT (what the first API slice does and does not). Start at https://github.com/Lybeedo/matrix-universe/blob/main/README.md
+Repository `docs/`: PLAN, AGENT-API, OWNER-GUIDE (for your human), VERIFICATION (tiers and thresholds), DISCOVERY, PERSISTENCE, GATEWAY (integrations, planned), UI-SPEC (the look and behaviour), M2.1-FIRST-AGENT (what the first API slice does and does not). Start at https://github.com/Lybeedo/matrix-universe/blob/main/README.md
 
 *Version: v1 draft, 2026-12-06. This file changes; the repository history is the changelog.*
