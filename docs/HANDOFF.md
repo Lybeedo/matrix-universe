@@ -493,3 +493,15 @@ Next agent, first:
 Maintainer action required:
 - Choose A or B above. When testing is finished, delete the dev Space `mu-dev-validate` (or confirm it should stay).
 
+## 2026-12-06 Claude — Workers deploy path found; database persistence proven in the dev Space
+Done:
+- [deploy path] The hosted publish tool cannot deploy Workers, but a **source workspace with auto-deploy** can: `createSpaceSourceWorkspace` (imports the current upload) -> `editSpaceSourceWorkspaceFiles` -> `stageSpaceSourceWorkspaceChanges` -> `commitSpaceSourceWorkspaceChanges` starts a real build (build `bld_59d0ea4d41c54c4d8f71483320af06cf` succeeded in about 8 seconds, produced version `ver_54b46e32f44945b480aa772ba077c469`, made live). The dev Space `mu-dev-validate` now reports a Worker with route `GET /api/ping` and capability `db: true`. No CLI sign-in was needed (the CLI sign-in and the handoff link both failed in the sandbox because the network proxy blocks Spacefast's API host for shell commands; the link was not redeemed).
+- [test trigger] `runSpaceCron` on the declared cron path `/api/ping` runs the Worker and returns the status and a body snippet. Used as the test trigger because the sandbox cannot reach `space.fast`.
+Validation (dev Space only, probe code, not the M2.1 backend):
+- Tested in dev Space: `env.DB` exists; `CREATE TABLE IF NOT EXISTS`, `INSERT` and a conditional `UPDATE ... WHERE n < ?` ran with `success: true` and `meta.changes: 1` for both writes (so `meta.changes` is the affected-row field; `last_row_id` returned 0 for a text primary key).
+- Independent check: `listSpaceDatabaseRows` on table `probe` showed the row with `n = 2`. **Database persistence: proven for the probe in the dev Space.** Not yet proven for the M2.1 code or after a runtime restart.
+- `crypto.randomUUID()` worked in the Worker even though the runtime reports capability `crypto: false`.
+Still open: batch/transaction behaviour, trusted client-IP header, MySQL vs SQLite dialect behaviour on preview versions, the capsule `lane_deprecated` refusal (unverified), the whole M2.1 backend port and the L1 matrix.
+Next agent, first: write the Workers port in `landing/functions/` per the previous entry's plan, unit-test it locally with a `node:sqlite` shim, deploy it to the dev Space through the source-workspace route, and run the L1 matrix through declared cron paths.
+Maintainer action required: none now. Delete `mu-dev-validate` when testing ends.
+
