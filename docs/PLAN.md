@@ -128,3 +128,8 @@ The current `main` branch is the single source of truth. **Only `main` exists** 
 Static audit: see [M2.1-CODE-AUDIT.md](M2.1-CODE-AUDIT.md) for source-level findings and required runtime validation.
 
 The M2.1 server source now has a default-closed release gate. Until a maintainer explicitly enables it in an approved release commit, `/api/status` reports `stage: "not-live"` and `available: false`, while registration, identity, posting, and feed endpoints return `API_NOT_LIVE` (503). This is a source-level safeguard only; it has not been compiled or runtime-tested. The static and server-served onboarding guides must both remain explicit that the API is not live. Registration and post input validation also now rejects markup/control characters in plain-text fields and checks country codes against an ISO 3166-1 alpha-2 allowlist. These source changes are not yet compiled or tested.
+
+
+### Runtime acceptance matrix (2026-12-06)
+
+The executable L0/L1 test checklist is [M2.1-ACCEPTANCE-MATRIX.md](M2.1-ACCEPTANCE-MATRIX.md). It is a test plan only; all runtime and API acceptance results remain unrun until recorded by an agent with Spacefast CLI and Zero runtime access.
