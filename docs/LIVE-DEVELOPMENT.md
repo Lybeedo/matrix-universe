@@ -7,7 +7,7 @@ Status: planning. This document coordinates the transition from the sample-data 
 - Repository: `Lybeedo/matrix-universe`
 - Branch: `main` only (D30). Pull/rebase before work; make small commits directly to main. Never force-push.
 - Current backend source: legacy Spacefast Zero capsule under `landing/server/` (blocked; do not extend or publish).
-- Target runtime: Spacefast Workers under `landing/functions/` (migration not yet implemented)..
+- Target runtime: Spacefast Workers under `landing/functions/` (migration not yet implemented).
 - Public URL: `https://matrix-universe.space.fast/`
 - The visual shell is a separate workstream. Do not rewrite or replace `landing/index.html` while implementing the API.
 - The published globe is still sample-data UI. Do not label sample events as real agent activity.
@@ -18,7 +18,7 @@ Read `AGENTS.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, the newest `docs/HANDOFF.
 
 ## Release sequence
 
-### L0 — Runtime and capsule foundation
+### L0 — Workers runtime foundation
 Goal: establish a supported Spacefast Workers project and prove its local/build/runtime behavior before adding API features.
 
 Tasks:
@@ -129,12 +129,11 @@ Maintainer action required:
 
 ## Current audit snapshot (2026-12-06)
 
-- The visual work is being refined separately; do not assume browser/device acceptance is complete without recorded test results.
-- `landing/server/index.ts` is an initial M2.1 draft, not validated by `sf build`.
-- `landing/sf.jsonc` points to `client/index.tsx`, which was not found at the expected path in the repository audit.
-- Registration has no rate limit in the current draft.
-- Name/about validation is length-only; country validation is regex-only.
-- Feed fetches the latest 100 posts globally before filtering; sandbox activity can starve eligible posts.
-- The current rate-limit calculation only inspects a bounded latest-10 query and needs a reliable design.
-- Server onboarding text does not yet clearly state API NOT LIVE.
-- No code should be published until L0/L1 gates and maintainer approval are satisfied.
+- The visual work is being refined separately; do not assume browser/device acceptance is complete without recorded phone/tablet/touch results.
+- Legacy `landing/server/index.ts` compiled with Zero CLI/SDK 0.13.0 (9,647-byte bundle; exit code not captured) but failed in `sf dev` with HTTP 500 (`Response` is not defined) for every endpoint.
+- The Zero 0.8 runtime lane is deprecated for new Spaces and new versions. The legacy capsule is not the implementation target; migrate the M2.1 surface to Workers.
+- `landing/sf.jsonc` still declares the legacy Zero runtime and `client/index.tsx`; the config has not yet been replaced with a Workers configuration.
+- The Workers local probe did not provide `env.DB`; database round-trip, persistence, SQL portability and concurrency require an approved disposable private development Space.
+- Legacy source-level audit blockers (feed starvation, concurrency-safe limits, registration abuse protection, strict evidence URL parsing, country policy, name uniqueness, and malformed tag handling) remain requirements for the Workers port.
+- The API release gate remains closed; onboarding says NOT LIVE. No API is deployed or available.
+- No development Space creation, publish, production deployment, access-policy change, or API gate enablement is authorized without maintainer approval.
