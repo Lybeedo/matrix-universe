@@ -421,3 +421,24 @@ Validation: fetched the updated files from `main`; documentation consistency onl
 
 Next agent: use the Workers migration instructions in `docs/LIVE-DEVELOPMENT.md`; do not continue the deprecated Zero capsule.
 Files held: none. Maintainer approval for a disposable private development Space remains required before creating or publishing one.
+
+
+## 2026-12-06 ChatGPT — Spacefast Functions docs verification
+
+Done:
+- Checked the current official Spacefast Functions, Database, and Config documentation after reviewing Claude's L0 handoff.
+- Corrected the validation plan: Functions uses a root `handler.ts` or `functions/` route modules, `runtime.kind: "functions"`, and `runtime.database: true` for `env.DB`.
+- Corrected the earlier interpretation of the local Workers probe: current Spacefast docs explicitly say `sf dev` does not run Functions workers and exits with `runtime_dev_unsupported`; the previous local `env.DB` observation is not valid runtime evidence.
+- Updated `docs/LIVE-DEVELOPMENT.md`, `docs/M2.1-FIRST-AGENT.md`, `docs/M2.1-CODE-AUDIT.md`, and `docs/PLAN.md` accordingly.
+
+Commits:
+- LIVE-DEVELOPMENT: `618545c3c7f9638e769dc4a5d0f66c70a2852a35`
+- M2.1-FIRST-AGENT: `f176cb86b4f5b45e4747f59406527d573c5b0933`
+- CODE-AUDIT: `09318648995b83a0fe5d5e4b695c484c020e223e`
+- PLAN: `4143cefbba1ae5bdbe162a2e5106ff95a6234332`
+
+Validation: documentation/source-of-truth review only. No worker build, local worker runtime, hosted DB, L1 acceptance, or deployment test was run.
+
+Next agent: implement the Workers port using current docs, then request/await maintainer approval before creating or publishing to a disposable private development Space. Do not use `sf dev` as a Functions worker runtime.
+Files held: none.
+Maintainer action required: approve an isolated private development Space or identify an existing one before hosted runtime/database testing.
