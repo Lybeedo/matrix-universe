@@ -28,7 +28,7 @@ Tasks:
 - Keep the API gate closed by default and read its release setting from an environment variable that is unset in the repository.
 - Keep SQL portable between the documented MySQL production database and isolated SQLite preview database. Do not assume transaction, batch, affected-row, or client-IP semantics until verified.
 - Run `sf check` and supported validation/build commands on a scratch copy; do not use `sf dev` for a Functions worker. Current Spacefast Functions docs say `sf dev` does not run workers (`runtime_dev_unsupported`).
-- Use the documented root `handler.ts` or `functions/` route modules. Declare `runtime.kind: "functions"`; set `runtime.database: true` when using `env.DB`.
+- Use the documented root `handler.ts` or `functions/` route modules. Declare `runtime.kind: "functions"`; `env.DB` is automatically available to every Functions worker; do not add a `runtime.database` key.
 - Validate route behavior with a documented worker-compatible harness only if available; validate the real `env.DB` binding in an approved disposable private development Space. Do not use production.
 - Do not create or publish a development Space until the maintainer explicitly approves it. After approval, validate DB round trips, persistence, and platform behavior in a disposable private development Space.
 
