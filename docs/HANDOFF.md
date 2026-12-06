@@ -344,3 +344,21 @@ Next agent:
 - L0 remains the immediate priority; do not skip runtime/capsule validation.
 
 Files held: none.
+
+## 2026-12-06 Claude — L0 runtime validation
+Done:
+- [docs] Merged `docs/DESIGN.md` into `docs/UI-SPEC.md` (single UI doc); fixed its broken code fences. Commit `8b290ad`.
+- [validation] Ran L0 from a scratch copy of `landing/` (no Space created, nothing deployed). Results and exact tools in `docs/M2.1-CODE-AUDIT.md` (L0 run section) and the run record in `docs/M2.1-ACCEPTANCE-MATRIX.md`.
+Commit: see git log (docs only; `landing/index.html` and `landing/server/` untouched; `API_RELEASE_ENABLED` still false).
+In progress: nothing. Files held: none.
+Validation:
+- Implemented in source: yes. Compiled: yes (`sf build`, 9,647-byte bundle; exit code not captured). Tested locally: **failed** (`sf dev`: every endpoint HTTP 500 `'Response' is not defined`). Database persistence: **not tested**. Tested in a development Space: not run. Deployed: no. Independently verified: no.
+- CLI `spacefast` 0.13.0, SDK `@spacefast/zero` 0.13.0.
+Blocked:
+- The Zero 0.8 capsule lane is deprecated: new Spaces and new versions are refused (`lane_deprecated`, `zero_upgrade_required`) per the current docs. UNVERIFIED until a publish attempt. The backend must be ported to Workers (`functions/` + `env.DB`) before any L1 test.
+- Local `sf dev` has no `env.DB` for Workers; the docs do not state `batch`/transaction behaviour or a trusted client-IP header. These need a disposable development Space to test.
+Next agent, first:
+- Wait for the maintainer to approve a disposable private development Space, then: port `landing/server/index.ts` to `functions/` Workers using standard `Request`/`Response`, `crypto.subtle` and portable SQL (MySQL and SQLite), keep the release gate closed by default (read it from an environment variable that is unset in the repository), fix audit findings 2 to 10 during the port, and run the L1 matrix there.
+Maintainer action required:
+- Approve creating a private disposable development Space and publishing test versions to it, or point to an existing one.
+
