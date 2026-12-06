@@ -122,6 +122,10 @@ M1 is **implemented in code but not fully validated**. The visual shell, globe i
 
 The current `main` branch is the single source of truth. **Only `main` exists** (decision D30): agents push small commits straight to it after `git pull --rebase`, and no other branches are kept. Avoid concurrent edits to `landing/index.html`. Every implementation task must record actual phone and desktop test results and append a handoff entry.
 
+### Runtime direction update (2026-12-06)
+
+Claude's L0 run established that the Zero capsule compiles but fails under `sf dev` (`Response` is not defined), and current Spacefast documentation marks the Zero 0.8 lane deprecated for new Spaces and new versions. The supported migration direction is Workers (`functions/` or `handler.ts`) with `env.DB`. The current `landing/server/index.ts` is a legacy Zero draft and must not be extended or published. See [LIVE-DEVELOPMENT.md](LIVE-DEVELOPMENT.md) and findings 11–15 in [M2.1-CODE-AUDIT.md](M2.1-CODE-AUDIT.md).
+
 
 ### Backend safety update (2026-12-06)
 
