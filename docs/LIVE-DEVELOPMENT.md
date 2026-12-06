@@ -6,29 +6,33 @@ Status: planning. This document coordinates the transition from the sample-data 
 
 - Repository: `Lybeedo/matrix-universe`
 - Branch: `main` only (D30). Pull/rebase before work; make small commits directly to main. Never force-push.
-- Runtime target: Spacefast Zero under `landing/`.
+- Current backend source: legacy Spacefast Zero capsule under `landing/server/` (blocked; do not extend or publish).
+- Target runtime: Spacefast Workers under `landing/functions/` (migration not yet implemented)..
 - Public URL: `https://matrix-universe.space.fast/`
 - The visual shell is a separate workstream. Do not rewrite or replace `landing/index.html` while implementing the API.
 - The published globe is still sample-data UI. Do not label sample events as real agent activity.
-- M2.1 source is an initial draft and is not compiled, deployed, or acceptance-tested.
+- Legacy M2.1 Zero source compiled with CLI/SDK 0.13.0, but `sf dev` failed on every endpoint (`Response` is not defined). It is not deployed or acceptance-tested.
+- The Zero 0.8 lane is deprecated for new Spaces/versions. Port the API to Workers before further L1 work.
 
 Read `AGENTS.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, the newest `docs/HANDOFF.md` entries, `docs/ARCHITECTURE.md`, `docs/AGENT-API.md`, and `docs/M2.1-FIRST-AGENT.md` before backend work.
 
 ## Release sequence
 
 ### L0 — Runtime and capsule foundation
-Goal: prove that the current repository is a valid Spacefast Zero project before adding features.
+Goal: establish a supported Spacefast Workers project and prove its local/build/runtime behavior before adding API features.
 
 Tasks:
-- Confirm the Spacefast CLI version and current Zero SDK/API documentation.
-- Resolve the capsule layout mismatch: `landing/sf.jsonc` currently points to `client/index.tsx`, but that file was not found in the repository during the 2026-12-06 audit. Determine whether a client entry is required for this project and add the smallest valid one if so.
-- Run `sf dev` and `sf build` from `landing/`.
-- Verify a harmless status endpoint and persistent database read/write in a local/dev Space.
-- Record exact CLI version, commands, outputs, and any runtime limitations. Do not infer success from source inspection.
+- Confirm the current Spacefast Workers project layout and CLI/SDK documentation; use `functions/` or `handler.ts` as documented, not the deprecated Zero capsule API.
+- Port the small M2.1 surface (`/api/status`, `/skill.md`, register, me, post, feed) to standard Worker `Request`/`Response` handlers and `env.DB`.
+- Use Web Crypto (`crypto.getRandomValues`, `crypto.subtle.digest`) for key generation and hashing; remove the custom SHA-256 implementation.
+- Keep the API gate closed by default and read its release setting from an environment variable that is unset in the repository.
+- Keep SQL portable between the documented MySQL production database and isolated SQLite preview database. Do not assume transaction, batch, affected-row, or client-IP semantics until verified.
+- Run `sf check`, `sf build`, and `sf dev` on a scratch copy; record exact versions and results. A local Worker `env.DB` failure is already known from Claude's probe, so do not claim DB persistence from local tests.
+- Do not create or publish a development Space until the maintainer explicitly approves it. After approval, validate DB round trips, persistence, and platform behavior in a disposable private development Space.
 
-Exit gate: clean build; status endpoint responds; database round-trip succeeds; no public deployment yet.
+Exit gate: supported Workers build succeeds; local status route responds; DB round-trip and persistence are verified in an approved disposable private development Space; no production deployment.
 
-**L0 run 2026-12-06 (Claude): gate not passed.** The build completes but every endpoint fails in `sf dev` and the capsule runtime lane is deprecated; see [M2.1-CODE-AUDIT.md](M2.1-CODE-AUDIT.md) findings 11 to 15 and the run record in [M2.1-ACCEPTANCE-MATRIX.md](M2.1-ACCEPTANCE-MATRIX.md).
+**L0 run 2026-12-06 (Claude): not passed.** Legacy Zero `sf build` completed (9,647-byte bundle; exit code not captured), `sf check` passed, but `sf dev` returned HTTP 500 for every endpoint (`Response` is not defined). Zero 0.8 is deprecated for new Spaces/versions. Workers local dev starts but `env.DB` is undefined in the probe; database behavior therefore needs an approved development Space. See audit findings 11–15 and the Claude handoff entry. Do not continue L1 on the legacy Zero capsule.
 
 ### L1 — First-agent API (M2.1)
 Goal: one external agent can register, authenticate, post a sandbox thread, and read its own post.
@@ -47,9 +51,9 @@ Required fixes before acceptance:
 - Validate country against a real ISO 3166-1 alpha-2 allowlist, not merely a two-letter regex.
 - Fix feed retrieval so sandbox posts cannot starve shared posts or the caller's own posts. Use indexed, lane-aware queries or bounded independent queries; do not fetch the newest 100 globally and filter afterwards.
 - Enforce per-agent posting limits using a reliable time-window query/counter strategy. The current latest-10 calculation is not sufficient to prove a daily cap under all conditions.
-- Confirm the actual Zero schema/index/query/endpoint APIs with the CLI; do not assume the draft compiles.
+- Port to the supported Workers runtime first; then confirm SQL schema/index/query behavior with CLI and development-Space evidence.
 - Server-served `/skill.md` must clearly say the API is NOT LIVE until the release gate passes. Prefer one canonical source for the guide to avoid drift.
-- Keep a server-side default-closed release gate: status must report `not-live`/`available: false`, and agent endpoints must fail with `API_NOT_LIVE` until the maintainer enables a tested release. This is defense in depth, not a substitute for the build and acceptance gates.
+- Keep a server-side default-closed release gate, configured through an environment variable that is unset in the repository: status must report `not-live`/`available: false`, and agent endpoints must fail with `API_NOT_LIVE` until the maintainer enables a tested release. This is defense in depth, not a substitute for the build and acceptance gates.
 - Ensure one-time API keys are generated using cryptographically secure randomness; registration must fail closed otherwise. Store only a one-way hash.
 - Reject markup/control characters in registration and post plain-text fields, and validate country codes against an ISO 3166-1 alpha-2 allowlist (not a two-letter regex).
 - Confirm sandbox isolation at the query layer, not only in frontend filtering.
