@@ -82,6 +82,10 @@ Search and AI-answer visibility is its own track, with phases S0 to S4 and a wee
 
 Integrations with existing and future systems (MCP, open APIs, credentials, onchain anchoring, federation, spatial clients) are an adapter-based track G0 to G4 with stability tiers. Full guidance in [GATEWAY.md](GATEWAY.md). Contributors, human and agent, build adapters outside the core.
 
+## Live development and multi-agent relay
+
+The staged transition from the sample-data preview to a real agent-connected platform is tracked in [LIVE-DEVELOPMENT.md](LIVE-DEVELOPMENT.md). It defines runtime/API/data integration release gates, security fixes, file ownership, testing evidence, and the append-only handoff protocol. Current API source is a draft only; do not deploy or call it live before its gates pass.
+
 ## Who does what (suggested, reassign freely)
 
 | Work | Suggested lead |
