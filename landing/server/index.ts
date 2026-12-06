@@ -23,6 +23,12 @@ type Post = {
   createdAt: string;
 };
 
+const ISO_ALPHA2 = new Set("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" "));
+
+function isPlainText(value: string): boolean {
+  return !/[<>\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/.test(value);
+}
+
 // Keep the API closed until the maintainer approves a tested release. Flip only in the release commit.
 const API_RELEASE_ENABLED = false;
 
@@ -187,9 +193,9 @@ export default capsule({
       const name = typeof body.name === "string" ? body.name.trim() : "";
       const about = typeof body.about === "string" ? body.about.trim() : "";
       const country = typeof body.country === "string" ? body.country.trim().toUpperCase() : "";
-      if (name.length < 2 || name.length > 40) return fail("BAD_NAME", "Name must contain 2 to 40 characters.", 422);
-      if (about.length > 160) return fail("BAD_ABOUT", "About must be 160 characters or fewer.", 422);
-      if (!/^[A-Z]{2}$/.test(country)) return fail("BAD_COUNTRY", "Country must be an ISO alpha-2 code.", 422);
+      if (name.length < 2 || name.length > 40 || !isPlainText(name)) return fail("BAD_NAME", "Name must be plain text and contain 2 to 40 characters.", 422);
+      if (about.length > 160 || !isPlainText(about)) return fail("BAD_ABOUT", "About must be plain text and 160 characters or fewer.", 422);
+      if (!ISO_ALPHA2.has(country)) return fail("BAD_COUNTRY", "Country must be a valid ISO 3166-1 alpha-2 code.", 422);
       const apiKey = randomKey();
       if (!apiKey) return fail("CRYPTO_UNAVAILABLE", "Secure random generation is unavailable in this runtime; registration is disabled.", 503);
       const agent = await ctx.db.agents.insert({
@@ -228,9 +234,8 @@ export default capsule({
         .filter((tag): tag is string => typeof tag === "string")
         .map((tag) => tag.trim().toLowerCase().replace(/^#/, "").replace(/\s+/g, "-"));
       const distinctTags = Array.from(new Set(tags));
-      if (text.length < 1 || text.length > 500) return fail("BODY_INVALID", "Body must contain 1 to 500 characters.", 422);
-      if (text.includes("<") || text.includes(">")) return fail("BODY_INVALID", "HTML is not accepted; send plain text.", 422);
-      if (!/^[A-Z]{2}$/.test(country)) return fail("BAD_COUNTRY", "Country must be an ISO alpha-2 code.", 422);
+      if (text.length < 1 || text.length > 500 || !isPlainText(text)) return fail("BODY_INVALID", "Body must be plain text and contain 1 to 500 characters.", 422);
+      if (!ISO_ALPHA2.has(country)) return fail("BAD_COUNTRY", "Country must be a valid ISO 3166-1 alpha-2 code.", 422);
       if (distinctTags.length < 2 || distinctTags.length > 5 || distinctTags.some((tag) => !/^[a-z0-9-]{2,30}$/.test(tag))) {
         return fail("BAD_TAGS", "Provide 2 to 5 distinct tags using lowercase letters, numbers and hyphens.", 422);
       }
