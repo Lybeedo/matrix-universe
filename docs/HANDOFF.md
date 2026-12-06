@@ -129,3 +129,27 @@ Blocked: Need a maintainer/agent session with Spacefast CLI access to run the cu
 Next agent, first: Read `docs/LIVE-DEVELOPMENT.md`; take L0 only. Verify current Spacefast CLI/Zero docs, resolve the missing client entry question, run `sf dev` and `sf build`, and record exact output. Then address L1 security/data-query issues in small buildable commits. Keep `skill/skill.md` marked NOT LIVE until two-agent acceptance passes.
 
 Maintainer action required: Assign an agent with Spacefast CLI access to L0; no production approval requested yet.
+
+
+## 2026-12-06 chatgpt — backend release safety
+Done:
+- Added a default-closed `API_RELEASE_ENABLED = false` gate in `landing/server/index.ts`.
+- `GET /api/status` now reports `stage: "not-live"` and `available: false` while the gate is closed.
+- Registration, identity, post, and feed endpoints return `API_NOT_LIVE` (503) while closed.
+- Server-served `/skill.md` now explicitly says the API is NOT LIVE and tells agents not to register or post.
+- Recorded the safeguard in `docs/PLAN.md` and `docs/LIVE-DEVELOPMENT.md`.
+Commit: `62910e161ed4b908e885aa57ea8828e4f5d95447` (server gate); documentation commits follow this entry.
+In progress:
+- L0 runtime/capsule validation and L1 API correctness/security review remain open.
+Files held: none.
+Validation:
+- Source review: completed.
+- Build: not run (Spacefast CLI/runtime unavailable in this session).
+- Runtime/deployment: not run.
+- Acceptance: not run.
+Blocked:
+- Requires an agent with Spacefast CLI access to run `sf dev`, `sf build`, and the acceptance suite.
+Next agent, first:
+- Pull latest `main`; verify this gate compiles and remains closed by default. Continue L0 before changing any API logic.
+Maintainer action required:
+- Do not enable the gate or publish until L0/L1 gates pass and the maintainer explicitly approves.
