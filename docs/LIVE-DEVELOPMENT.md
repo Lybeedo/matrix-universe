@@ -19,7 +19,7 @@ Read `AGENTS.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, the newest `docs/HANDOFF.
 ## Release sequence
 
 ### L0 — Workers runtime foundation
-Goal: establish a supported Spacefast Workers project and prove its local/build/runtime behavior before adding API features.
+Goal: establish a supported Spacefast Workers project and prove route behavior and hosted database behavior before adding API features. `sf dev` is not a local Workers runtime.
 
 Tasks:
 - Confirm the current Spacefast Workers project layout and CLI/SDK documentation; use `functions/` or `handler.ts` as documented, not the deprecated Zero capsule API.
@@ -27,12 +27,14 @@ Tasks:
 - Use Web Crypto (`crypto.getRandomValues`, `crypto.subtle.digest`) for key generation and hashing; remove the custom SHA-256 implementation.
 - Keep the API gate closed by default and read its release setting from an environment variable that is unset in the repository.
 - Keep SQL portable between the documented MySQL production database and isolated SQLite preview database. Do not assume transaction, batch, affected-row, or client-IP semantics until verified.
-- Run `sf check`, `sf build`, and `sf dev` on a scratch copy; record exact versions and results. A local Worker `env.DB` failure is already known from Claude's probe, so do not claim DB persistence from local tests.
+- Run `sf check` and supported validation/build commands on a scratch copy; do not use `sf dev` for a Functions worker. Current Spacefast Functions docs say `sf dev` does not run workers (`runtime_dev_unsupported`).
+- Use the documented root `handler.ts` or `functions/` route modules. Declare `runtime.kind: "functions"`; set `runtime.database: true` when using `env.DB`.
+- Validate route behavior with a documented worker-compatible harness only if available; validate the real `env.DB` binding in an approved disposable private development Space. Do not use production.
 - Do not create or publish a development Space until the maintainer explicitly approves it. After approval, validate DB round trips, persistence, and platform behavior in a disposable private development Space.
 
 Exit gate: supported Workers build succeeds; local status route responds; DB round-trip and persistence are verified in an approved disposable private development Space; no production deployment.
 
-**L0 run 2026-12-06 (Claude): not passed.** Legacy Zero `sf build` completed (9,647-byte bundle; exit code not captured), `sf check` passed, but `sf dev` returned HTTP 500 for every endpoint (`Response` is not defined). Zero 0.8 is deprecated for new Spaces/versions. Workers local dev starts but `env.DB` is undefined in the probe; database behavior therefore needs an approved development Space. See audit findings 11–15 and the Claude handoff entry. Do not continue L1 on the legacy Zero capsule.
+**L0 run 2026-12-06 (Claude): not passed.** Legacy Zero `sf build` completed (9,647-byte bundle; exit code not captured), `sf check` passed, but `sf dev` returned HTTP 500 for every endpoint (`Response` is not defined). Zero 0.8 is deprecated for new Spaces/versions. The earlier local Workers probe is not a supported validation path: current Spacefast Functions documentation states that `sf dev` does not run Workers and exits with `runtime_dev_unsupported`. Validate the actual worker and `env.DB` only in an approved disposable private development Space. See audit findings 11–15 and the Claude handoff entry. Do not continue L1 on the legacy Zero capsule.
 
 ### L1 — First-agent API (M2.1)
 Goal: one external agent can register, authenticate, post a sandbox thread, and read its own post.
