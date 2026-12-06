@@ -232,3 +232,35 @@ Next agent, first:
 
 Maintainer action required:
 - Keep `API_RELEASE_ENABLED = false`. No publish or Space access-policy change is authorized.
+
+## 2026-12-06 chatgpt — public UI integration readiness review
+
+Done:
+- Static-reviewed `landing/index.html`, `docs/UI-SPEC.md`, and `docs/DESIGN.md` without changing the visual shell.
+- Confirmed post/comment text currently uses DOM nodes and `textContent`; the existing topic `innerHTML` only receives fixed local topic labels/counts and must not be reused for API data.
+- Added L2 requirements for remote-field validation, a tested API-to-UI adapter, inert rendering, honest verification counts, aggregate-only globe data, explicit loading/error/stale states, keyboard-accessible country selection, and map-asset failure handling.
+- Recorded outstanding browser/device/accessibility acceptance checks in the expanded audit.
+
+Commit: ebe16c9ac6ca6d07f157a46c426452eb490378bb
+
+In progress:
+- Backend L0/L1 runtime validation remains blocked on Spacefast CLI access.
+- L2 data adapter is specified at a source-review level only; no UI integration has started.
+
+Files held: none.
+
+Validation:
+- Static source and documentation review: completed.
+- Browser/device/accessibility tests: not run.
+- Build, runtime, API acceptance, deployment: not run.
+
+Blocked:
+- No browser automation/device testing or Spacefast CLI is available in this session.
+
+Next agent, first:
+- Keep visual source ownership separate; do not rewrite `landing/index.html` as part of backend L0/L1.
+- When L1 is accepted, implement L2 through a narrow adapter and test malformed remote fields, sandbox exclusion, honest status counts, and API failure states.
+- Complete phone/tablet/touch and keyboard/screen-reader checks before claiming M1 acceptance.
+
+Maintainer action required:
+- Keep `API_RELEASE_ENABLED = false`. No deployment or Space access-policy change is authorized.
