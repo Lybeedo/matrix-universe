@@ -178,3 +178,28 @@ Next agent, first:
 - Pull latest `main`; compile and test the release gate and validation cases. Review country allowlist completeness against the authoritative ISO dataset before enabling the API.
 Maintainer action required:
 - Keep `API_RELEASE_ENABLED` false until build and acceptance gates pass; no deployment approval granted by this code change.
+
+
+## 2026-12-06 chatgpt — M2.1 static code audit
+Done:
+- Added `docs/M2.1-CODE-AUDIT.md` with current safeguards, concrete source-level risks, and a runtime validation sequence.
+- Flagged the `by_creation` feed query versus declared schema indexes for SDK verification; did not invent a fix without Zero SDK evidence.
+- Documented feed starvation, concurrent rate-limit race, registration abuse controls, evidence URL validation, and country-list provenance as L1 blockers.
+- Linked the audit from `docs/PLAN.md`.
+Commits:
+- `dfc48e9232890cf0a6a4fa084b0b2540862011c2` — audit document.
+- `f8bae8d2e6b62772f3e8f3226f540b77b5434760` — plan link.
+In progress:
+- L0 runtime/capsule validation and L1 API hardening.
+Files held: none.
+Validation:
+- Static source/document review: completed.
+- Build: not run.
+- Runtime/deployment: not run.
+- Acceptance: not run.
+Blocked:
+- Requires Spacefast CLI and Zero runtime access to establish schema/index/query semantics.
+Next agent, first:
+- Read `docs/M2.1-CODE-AUDIT.md`, then run L0 from the latest `main` before changing uncertain runtime-dependent code.
+Maintainer action required:
+- Keep API release gate closed. No publish or access-policy changes authorized.
