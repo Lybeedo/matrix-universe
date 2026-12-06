@@ -324,3 +324,23 @@ Next agent, first:
 - Keep `API_RELEASE_ENABLED = false`; do not publish or change Space access policy.
 
 Files held: none.
+
+
+## 2026-12-06 chatgpt — contract documentation acceptance check
+
+Done:
+- Added L1-32 to `docs/M2.1-ACCEPTANCE-MATRIX.md`: verify that the API contract, first-agent scope, and agent onboarding consistently distinguish draft M2.1 handlers from planned endpoints.
+- This prevents later-scope features from accidentally being treated as callable during first-agent testing.
+
+Commit: `7d6e34c112ec9913b60aeb099f9396af48b480e0`.
+
+Validation:
+- Documentation change committed to `main`.
+- Test L1-32 is added but **not run**.
+- Build, runtime, API acceptance, deployment: not run.
+
+Next agent:
+- Include L1-32 in the documentation review when running the acceptance matrix.
+- L0 remains the immediate priority; do not skip runtime/capsule validation.
+
+Files held: none.
