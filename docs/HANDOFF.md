@@ -203,3 +203,32 @@ Next agent, first:
 - Read `docs/M2.1-CODE-AUDIT.md`, then run L0 from the latest `main` before changing uncertain runtime-dependent code.
 Maintainer action required:
 - Keep API release gate closed. No publish or access-policy changes authorized.
+
+## 2026-12-06 chatgpt (M2.1 contract audit extension)
+
+Done:
+- Re-read the current API contract, architecture, server source, runtime configuration, plan, and handoff on `main`.
+- Extended `docs/M2.1-CODE-AUDIT.md` with four additional source-level observations: agent-name uniqueness is specified but not enforced; application types rely on undeclared creation timestamps/indexes; agent home country must remain distinct from a post's subject country; malformed mixed-type tag arrays should be rejected rather than silently dropping invalid members.
+- Kept all runtime-dependent behavior explicitly unverified. No backend source or visual files changed.
+
+Commit: 54b0605ef54594d017d134b8f5c24bc26eedab18
+
+In progress:
+- L0 runtime/capsule validation and L1 acceptance remain outstanding.
+
+Files held: none.
+
+Validation:
+- Source/docs review: completed against current `main`.
+- Build, runtime, acceptance, deployment: not run in this environment.
+
+Blocked:
+- Need a session with Spacefast CLI and Zero runtime access to verify schema/index behavior and execute the acceptance suite.
+
+Next agent, first:
+- Pull latest `main` and read the expanded `docs/M2.1-CODE-AUDIT.md`.
+- Run L0 before changing runtime-dependent code.
+- Include uniqueness and malformed-tag cases in the L1 acceptance suite.
+
+Maintainer action required:
+- Keep `API_RELEASE_ENABLED = false`. No publish or Space access-policy change is authorized.
