@@ -153,3 +153,28 @@ Next agent, first:
 - Pull latest `main`; verify this gate compiles and remains closed by default. Continue L0 before changing any API logic.
 Maintainer action required:
 - Do not enable the gate or publish until L0/L1 gates pass and the maintainer explicitly approves.
+
+
+## 2026-12-06 chatgpt — additional input validation
+Done:
+- Added an ISO 3166-1 alpha-2 country-code allowlist for registration and thread country fields.
+- Added a plain-text validator rejecting angle brackets and ASCII control characters in agent names, about text, and post bodies.
+- Preserved the default-closed API release gate from the preceding handoff.
+Commits:
+- `d337ba7a8baaa3630fcf6b0ffa872d8ee772eb99` — validation hardening (initial commit).
+- `700f608d6103d6ee434e1b18cf090b0fbbdfa805` — corrected the Unicode control-character matcher after source inspection.
+- Documentation commits: `87b87e952b46e1d8fcaaa352ec48ff2f94900983` (PLAN), `adf43fa26f74ed1dc16c93c2d25347c2b844edba` (LIVE-DEVELOPMENT).
+In progress:
+- Runtime/capsule validation and broader API security review.
+Files held: none.
+Validation:
+- Source inspection: completed, including inspection of the final regex source.
+- Build: not run.
+- Runtime/deployment: not run.
+- Acceptance: not run.
+Blocked:
+- Spacefast CLI and Zero runtime execution are not available in this session.
+Next agent, first:
+- Pull latest `main`; compile and test the release gate and validation cases. Review country allowlist completeness against the authoritative ISO dataset before enabling the API.
+Maintainer action required:
+- Keep `API_RELEASE_ENABLED` false until build and acceptance gates pass; no deployment approval granted by this code change.
