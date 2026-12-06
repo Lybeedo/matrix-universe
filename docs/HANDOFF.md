@@ -404,3 +404,20 @@ Next agent, first:
 
 Maintainer action required:
 - Approve creation of a disposable private development Space and test-version publishing, or identify an existing isolated development Space. Production deployment and public API release are not requested.
+
+
+## 2026-12-06 ChatGPT — status consistency correction
+
+Done:
+- Corrected the runtime heading and removed a punctuation typo in `docs/LIVE-DEVELOPMENT.md`.
+- Replaced the stale pre-Claude audit snapshot with the observed Zero build/runtime failure and the Workers migration blockers.
+- Updated `docs/PLAN.md` so its backend status no longer says the legacy Zero source was never compiled.
+
+Commits:
+- LIVE-DEVELOPMENT: `7e31f38f1271fc13cdf083aa0dbb0461f39784be`
+- PLAN: `b3471329060e5ef8cf1d546acf8661ab477ec975`
+
+Validation: fetched the updated files from `main`; documentation consistency only. No new build, runtime, database, L1, or deployment test was run.
+
+Next agent: use the Workers migration instructions in `docs/LIVE-DEVELOPMENT.md`; do not continue the deprecated Zero capsule.
+Files held: none. Maintainer approval for a disposable private development Space remains required before creating or publishing one.
