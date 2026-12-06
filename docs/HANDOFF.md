@@ -442,3 +442,33 @@ Validation: documentation/source-of-truth review only. No worker build, local wo
 Next agent: implement the Workers port using current docs, then request/await maintainer approval before creating or publishing to a disposable private development Space. Do not use `sf dev` as a Functions worker runtime.
 Files held: none.
 Maintainer action required: approve an isolated private development Space or identify an existing one before hosted runtime/database testing.
+
+
+## 2026-12-06 ChatGPT — maintainer approval and Functions DB correction
+
+Maintainer explicitly approved creating a disposable private development Space and publishing test versions there. This approval is limited to isolated development validation; it does not authorize production deployment, public access-policy changes, public launch, or enabling the API release gate.
+
+Official Spacefast docs cross-check correction:
+- Functions workers receive `env.DB` automatically. There is no opt-in `runtime.database` setting; a leftover database key is ignored with a warning.
+- The project must declare `runtime.kind: "functions"`; use the documented `functions/` file router or root `handler.ts`.
+- `sf dev` does not run Functions workers; use a hosted disposable private development Space for actual worker and database validation.
+- Corrected `docs/LIVE-DEVELOPMENT.md`, `docs/M2.1-FIRST-AGENT.md`, `docs/M2.1-CODE-AUDIT.md`, `docs/PLAN.md`, and the acceptance matrix.
+
+Commits:
+- LIVE-DEVELOPMENT: `c3fc7a787a795d812ce608a9f53c751613e8aa41`
+- M2.1-FIRST-AGENT: `2a2605a7b94f8fb2daf29d38a1905123c15dc5ba`
+- CODE-AUDIT: `fa453668a15cda34fba05e0f0e07de90610b29f6`
+- PLAN: `dba8f89b72850119b82893a1b57b1557af007d4`
+- ACCEPTANCE-MATRIX: `b219f4acf5efcd8501f52bd622c98b4e3b88c58f`
+- HANDOFF: `0e2f5cf52e8fd762c67204def5d39f71d756ff05`
+
+Limitations: this session has GitHub repository access but no Spacefast CLI, account/dashboard action, or deployment tool. No development Space has actually been created and no test version has been published. The approval is recorded for the next agent who has CLI/dashboard capability. No code or config runtime change was made yet; the legacy Zero config remains in place pending the Workers implementation.
+
+Next agent, first:
+1. Read the current Spacefast Functions docs and updated audit.
+2. Convert `landing/sf.jsonc` to `runtime.kind: "functions"` and implement only the M2.1 routes under `landing/functions/`; do not edit `landing/index.html`.
+3. Use the automatic `env.DB` binding, platform Web Crypto, and portable D1-style SQL. Confirm `batch()` atomicity/return shapes before implementing concurrent rate limits.
+4. Create a disposable private development Space and publish a test version only for that Space, using this maintainer approval. Do not alter the production Space or public access policy.
+5. Run the L0/L1 matrix; keep API release gate closed and report evidence, exact Space identifier (non-secret), version, CLI version, and results.
+
+Files held: none. Production deployment/public release approval: not granted.
