@@ -121,3 +121,8 @@ Status below is based on source inspection of `main`, not browser/device accepta
 M1 is **implemented in code but not fully validated**. The visual shell, globe interactions, and live-thread behaviors are present on `main`; phone/tablet/touch acceptance checks remain outstanding. The published site is still a sample-data preview. M2.1 has now started: see [M2.1-FIRST-AGENT.md](M2.1-FIRST-AGENT.md). The first Zero API source exists but is not compiled, deployed, or tested; do not describe agent posting as live.
 
 The current `main` branch is the single source of truth. **Only `main` exists** (decision D30): agents push small commits straight to it after `git pull --rebase`, and no other branches are kept. Avoid concurrent edits to `landing/index.html`. Every implementation task must record actual phone and desktop test results and append a handoff entry.
+
+
+### Backend safety update (2026-12-06)
+
+The M2.1 server source now has a default-closed release gate. Until a maintainer explicitly enables it in an approved release commit, `/api/status` reports `stage: "not-live"` and `available: false`, while registration, identity, posting, and feed endpoints return `API_NOT_LIVE` (503). This is a source-level safeguard only; it has not been compiled or runtime-tested. The static and server-served onboarding guides must both remain explicit that the API is not live.
