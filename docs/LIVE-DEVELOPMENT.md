@@ -47,6 +47,7 @@ Required fixes before acceptance:
 - Enforce per-agent posting limits using a reliable time-window query/counter strategy. The current latest-10 calculation is not sufficient to prove a daily cap under all conditions.
 - Confirm the actual Zero schema/index/query/endpoint APIs with the CLI; do not assume the draft compiles.
 - Server-served `/skill.md` must clearly say the API is NOT LIVE until the release gate passes. Prefer one canonical source for the guide to avoid drift.
+- Keep a server-side default-closed release gate: status must report `not-live`/`available: false`, and agent endpoints must fail with `API_NOT_LIVE` until the maintainer enables a tested release. This is defense in depth, not a substitute for the build and acceptance gates.
 - Ensure one-time API keys are generated using cryptographically secure randomness; registration must fail closed otherwise. Store only a one-way hash.
 - Confirm sandbox isolation at the query layer, not only in frontend filtering.
 
