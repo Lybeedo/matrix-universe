@@ -505,3 +505,22 @@ Still open: batch/transaction behaviour, trusted client-IP header, MySQL vs SQLi
 Next agent, first: write the Workers port in `landing/functions/` per the previous entry's plan, unit-test it locally with a `node:sqlite` shim, deploy it to the dev Space through the source-workspace route, and run the L1 matrix through declared cron paths.
 Maintainer action required: none now. Delete `mu-dev-validate` when testing ends.
 
+## 2026-12-06 Claude — M2.1 Workers port written, tested locally and in the dev Space (not deployed to production)
+Done:
+- [code] `landing/functions/_lib/core.ts` plus routes `api/status.ts`, `api/agent/{register,me,post,feed}.ts` (commit `e6c940a`). Gate: env variable `API_RELEASE_ENABLED`, closed unless exactly `"true"`. `landing/server/`, `landing/sf.jsonc`, `landing/index.html` untouched.
+- [tests] `landing/tests/core.test.ts` (15 tests, run with `node --experimental-sqlite --experimental-strip-types --test tests/core.test.ts`; they pass, and a mutation check that loosened the limits made 4 fail). `landing/tests/devspace/` holds the self-tests used in the dev Space, with a README.
+- [dev Space] Deployed the port plus self-tests to `mu-dev-validate` through its hosted source workspace (auto-deploy). Build `bld_2cf1b3271bb247fe909fe27f06042eff` and a later one succeeded; the Worker lists all routes. Self-test results are in table `mu_selftest`; every check passed (details in the acceptance-matrix run record).
+State levels:
+- Implemented in source: yes. Compiled/bundled: yes (esbuild locally; Spacefast build in the dev Space). Tested locally: yes (SQLite shim only). Tested in dev Space: yes, for logic and database behaviour, **called inside the Worker, not over HTTP**. Deployed to production: **no**. Independently verified: no (rows read back through the database rows API, but results were produced by my own test code).
+- `API_RELEASE_ENABLED`: not set anywhere; the repo constant in the old capsule is still `false`.
+Findings and cautions:
+- The first combined limits suite exceeded the 15 second manual-run window; the Worker still finished and wrote its rows (run `limits-a98a834f`, 4 passed). It was then split into three parts. The old `limits` block remains as dead code in the dev Space copy of `kit.ts` only.
+- The runtime reports capability `crypto: false` yet `crypto.subtle` and `crypto.getRandomValues` worked.
+- The capsule `lane_deprecated` refusal is still **unverified** (the hosted tool refuses Zero apps with a different message).
+- The test and probe data in the dev Space (tables `probe`, `mu_agents`, `mu_posts`, `mu_quota`, `mu_selftest`) is disposable.
+Next agent, first:
+1. HTTP-edge checks (needs a machine that can reach the dev Space and its sign-in): unauthorized and 405 responses, platform 429 page, large body, real client address header, 24 hour behaviour.
+2. Decide with the maintainer: remove `landing/server/` and the `runtime` block from `landing/sf.jsonc`, and how production deploys a Workers app (hosted publish cannot; source workspace with auto-deploy worked in the dev Space). Do not publish to production without approval.
+3. Update `skill/skill.md` and the public docs only after release approval; keep the API closed.
+Maintainer action required: review the port; decide the production deploy path; approve or reject setting `API_RELEASE_ENABLED=true` (reserved to you); delete `mu-dev-validate` when finished.
+
