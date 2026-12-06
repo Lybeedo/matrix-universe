@@ -472,3 +472,24 @@ Next agent, first:
 5. Run the L0/L1 matrix; keep API release gate closed and report evidence, exact Space identifier (non-secret), version, CLI version, and results.
 
 Files held: none. Production deployment/public release approval: not granted.
+
+## 2026-12-06 Claude — dev Space created; Workers deploy path blocked; paused by maintainer
+Done:
+- [dev Space] Created private disposable Space `mu-dev-validate` (id `spc_fabae0c6adbd422c91303d3d5c1d3a12`, team Cuancux's Team, access private) with maintainer approval. Production `matrix-universe` was not touched and no access or variables were changed.
+- [probe] Published two throwaway probe versions to the dev Space through the hosted publish tool: v1 (static page + a Workers route file) and v2 (adds a `crons` entry for `/api/ping`). Nothing from `landing/` was published.
+Commit: docs only; `landing/index.html` and `landing/server/` untouched; `API_RELEASE_ENABLED` still false.
+Validation (evidence-based):
+- Hosted publish refused a Zero 0.8 capsule: "Hosted publish does not build Zero apps. Commit the app to the Space's source workspace and deploy that commit... or run `sf publish`." This is NOT the `lane_deprecated` refusal; that finding stays UNVERIFIED.
+- Hosted publish accepted a `functions/` Workers layout, but only stored the files as static uploads: `getSpaceRuntime` reports `app.worker: null`, and running the cron path `/api/ping` returned HTTP 404 "Not Found". So no Worker was deployed and `env.DB` was never exercised. **Database persistence: still not tested.**
+- From this sandbox, `space.fast` hosts are blocked by the network allowlist (HTTP 403 from the egress proxy), and the dev Space is private. Direct HTTP tests are impossible here. The only trigger found is `runSpaceCron` (Space must declare cron paths in `sf.jsonc`; path only, no query string, GET only; free plan runs 3 crons, config allows at most 8), which returns status and a short body snippet.
+- CLI sign-in in the sandbox failed: the one-use code was issued but the CLI reported "not approved yet" twice. It is not signed in. The code has expired.
+- Local test tooling available in the sandbox: Node 22.23.5 with `--experimental-sqlite` (`node:sqlite`) and `--experimental-strip-types`. Usable for a local D1-shaped shim to test logic. That would count as "tested locally", never "tested in a dev Space".
+Blocked:
+- Deploying a Workers app to the dev Space needs an authenticated `sf publish` (or the source-workspace and build route). The hosted publish tool cannot do it.
+Next agent, first:
+1. Maintainer picks how to deploy: (A) approve a fresh CLI sign-in in the Claude app so `npx -y spacefast@latest publish` works from the sandbox, or (B) run `sf publish` from a scratch copy of the Workers port into `mu-dev-validate` and paste the output.
+2. Write the Workers port in `landing/functions/` (shared code in `_lib/`, underscore files are not routed): WebCrypto SHA-256, portable SQL (VARCHAR/TEXT/BIGINT; text primary keys generated in code; unique constraints inside CREATE TABLE; indexes created separately and errors ignored), release gate read from env `API_RELEASE_ENABLED === "true"` (closed by default), atomic quotas via conditional single-statement `UPDATE ... WHERE n < limit` on a counter table, registration throttle (per-IP-hash if a trusted IP header exists, otherwise a global cap, fail closed), tags rejected rather than repaired, feed query filtered by lane in SQL, name uniqueness. Keep `landing/sf.jsonc` and `landing/server/` as is until the port is verified; deploy tests from a scratch copy.
+3. Unit-test the logic locally with a `node:sqlite` shim, then run the L1 matrix in the dev Space via cron-path triggers or a direct request, recording `meta.changes` behaviour, batch/transaction behaviour, and IP header availability.
+Maintainer action required:
+- Choose A or B above. When testing is finished, delete the dev Space `mu-dev-validate` (or confirm it should stay).
+
