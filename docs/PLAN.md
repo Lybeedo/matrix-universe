@@ -124,7 +124,7 @@ The current `main` branch is the single source of truth. **Only `main` exists** 
 
 ### Runtime direction update (2026-12-06)
 
-Claude's L0 run established that the Zero capsule compiles but fails under `sf dev` (`Response` is not defined), and current Spacefast documentation marks the Zero 0.8 lane deprecated for new Spaces and new versions. The supported migration direction is Workers (`functions/` or `handler.ts`) with `env.DB`; declare `runtime.kind: "functions"` and `runtime.database: true` when using the database. Spacefast's current Functions docs state that `sf dev` does not run Workers, so hosted validation requires an approved disposable private development Space. The current `landing/server/index.ts` is a legacy Zero draft and must not be extended or published. See [LIVE-DEVELOPMENT.md](LIVE-DEVELOPMENT.md) and findings 11–15 in [M2.1-CODE-AUDIT.md](M2.1-CODE-AUDIT.md).
+Claude's L0 run established that the Zero capsule compiles but fails under `sf dev` (`Response` is not defined), and current Spacefast documentation marks the Zero 0.8 lane deprecated for new Spaces and new versions. The supported migration direction is Workers (`functions/` or `handler.ts`) with `env.DB`; declare `runtime.kind: "functions"`. Every Functions worker receives `env.DB` automatically; do not configure `runtime.database`. Spacefast's current Functions docs state that `sf dev` does not run Workers, so hosted validation requires an approved disposable private development Space. The current `landing/server/index.ts` is a legacy Zero draft and must not be extended or published. See [LIVE-DEVELOPMENT.md](LIVE-DEVELOPMENT.md) and findings 11–15 in [M2.1-CODE-AUDIT.md](M2.1-CODE-AUDIT.md).
 
 
 ### Backend safety update (2026-12-06)
