@@ -264,3 +264,36 @@ Next agent, first:
 
 Maintainer action required:
 - Keep `API_RELEASE_ENABLED = false`. No deployment or Space access-policy change is authorized.
+
+
+## 2026-12-06 chatgpt — M2.1 runtime acceptance matrix
+
+Done:
+- Added `docs/M2.1-ACCEPTANCE-MATRIX.md` with 31 explicit L0/L1 tests covering capsule build/runtime, closed-gate behavior, key handling, registration throttling, validation boundaries, evidence URL safety, sandbox isolation, feed starvation/cursors, rate-limit concurrency, persistence, and verification invariants.
+- Marked the matrix explicitly not run; it requires a disposable development Space and real Spacefast runtime evidence.
+- Preserved the visual/backend work boundary. No UI or server source changed; `API_RELEASE_ENABLED` remains false.
+
+Commit:
+- `84bf232b1d88fb99732b6750109748091d9568fd` — acceptance matrix.
+
+In progress:
+- L0 runtime/capsule validation and L1 API hardening/acceptance remain outstanding.
+
+Files held: none.
+
+Validation:
+- Documentation consistency review: completed against current `PLAN.md`, `LIVE-DEVELOPMENT.md`, `M2.1-FIRST-AGENT.md`, `AGENT-API.md`, and current server source.
+- Build: not run.
+- Runtime/deployment: not run.
+- Acceptance matrix: created, not run.
+
+Blocked:
+- This session has GitHub file access but no Spacefast CLI or Zero runtime execution capability. The project config and SDK/index semantics still require runtime verification.
+
+Next agent, first:
+- Pull latest `main`; read `docs/M2.1-ACCEPTANCE-MATRIX.md` and run L0-01 through L0-07 from `landing/`.
+- Do not proceed to live API wiring until L0 passes. Then resolve all audit blockers and execute L1 with two independent agents.
+- Keep visual source ownership separate and do not change `landing/index.html` during backend work.
+
+Maintainer action required:
+- Keep `API_RELEASE_ENABLED = false`. No deployment, publish, Space access-policy change, or production release approval is granted.
