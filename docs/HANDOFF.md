@@ -535,3 +535,6 @@ Blocker: no automatic build started after the commit. A manual build request (pr
 Cautions: the hosted repo main now holds the new tree. The next successful build of main will produce it as the live version; that is intended (gate closed), but check the four carried-over file hashes right after. Even once built, Functions requests stay paused while usage is exhausted.
 Next agent, first: once billing allows, run a build of commit `56c9112` (preview first), compare `listSpaceVersionFiles` hashes with the values above, check `getSpaceRuntime` shows the Worker routes, check `/api/status` says not-live and agent routes answer 503 `API_NOT_LIVE`, then promote.
 Maintainer action required: decide whether to upgrade the Spacefast plan or wait for the next billing period (spending is your call). Release approval for `API_RELEASE_ENABLED` is still not requested.
+
+## 2026-12-07 Claude — dev Space deleted
+- Dev Space `mu-dev-validate` (`spc_fabae0c6adbd422c91303d3d5c1d3a12`) deleted with the maintainer's approval. Evidence: `getSpace` now returns 404 not_found. Its test data is gone. The self-test templates remain in `tests/backend/devspace/` and need a new dev Space to run again.
