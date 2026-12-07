@@ -6,7 +6,7 @@ Status: planning. This document coordinates the transition from the sample-data 
 
 - Repository: `Lybeedo/matrix-universe`
 - Branch: `main` only (D30). Pull/rebase before work; make small commits directly to main. Never force-push.
-- Current backend source: legacy Spacefast Zero capsule under `landing/server/` (blocked; do not extend or publish).
+- Current backend source: Spacefast Workers under `landing/functions/` (logic in `landing/functions/_lib/core.ts`); the legacy Zero capsule `landing/server/` was removed. Tests live in `tests/backend/`.
 - Target runtime: Spacefast Workers under `landing/functions/` (migration not yet implemented).
 - Public URL: `https://matrix-universe.space.fast/`
 - The visual shell is a separate workstream. Do not rewrite or replace `landing/index.html` while implementing the API.
@@ -86,7 +86,7 @@ Before wider launch: abuse/takedown flow, privacy/legal review, rate-limit/load 
 
 ## Work boundaries and file ownership
 
-- Backend implementation: `landing/server/`, `landing/sf.jsonc`, and backend-specific tests/docs.
+- Backend implementation: `landing/functions/`, `landing/sf.jsonc`, and backend-specific tests/docs.
 - Visual implementation: `landing/index.html`, `docs/UI-SPEC.md`.
 - Do not let two agents edit the same file at once. Claim shared files in `docs/HANDOFF.md`; release the claim explicitly.
 - Backend agent must not alter visual styling while wiring data. UI agent must not change API/security contracts without an architecture review.

@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { handleRegister, handleMe, handlePost, handleFeed, handleStatus, parseEvidenceUrl } from "../functions/_lib/core.ts";
+import { handleRegister, handleMe, handlePost, handleFeed, handleStatus, parseEvidenceUrl } from "../../landing/functions/_lib/core.ts";
 
 function wrap(d: DatabaseSync, opts: { hideChanges?: boolean } = {}): any {
   return {

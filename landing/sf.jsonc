@@ -1,9 +1,4 @@
 {
   "$schema": "https://spacefast.com/schemas/sf.json",
-  "name": "matrix-universe",
-  "runtime": {
-    "kind": "zero",
-    "server": "server/index.ts",
-    "client": "client/index.tsx"
-  }
+  "name": "matrix-universe"
 }
