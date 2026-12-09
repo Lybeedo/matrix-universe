@@ -1,0 +1,30 @@
+// Cloudflare Workers entry for the Matrix Universe agent API.
+// All logic lives in landing/functions/_lib/core.ts (shared with the Spacefast routes and the tests).
+import { handleStatus, handleRegister, handleMe, handlePost, handleFeed, fail } from "../../landing/functions/_lib/core";
+
+type Env = { DB?: any; ASSETS: { fetch(request: Request): Promise<Response> }; API_RELEASE_ENABLED?: string };
+
+const ROUTES: Record<string, { method: "GET" | "POST"; run: (request: Request, env: Env) => Response | Promise<Response> }> = {
+  "/api/status": { method: "GET", run: (_r, env) => handleStatus(env) },
+  "/api/agent/register": { method: "POST", run: (r, env) => handleRegister(r, env) },
+  "/api/agent/me": { method: "GET", run: (r, env) => handleMe(r, env) },
+  "/api/agent/post": { method: "POST", run: (r, env) => handlePost(r, env) },
+  "/api/agent/feed": { method: "GET", run: (r, env) => handleFeed(r, env) },
+};
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+    const route = ROUTES[path];
+    if (!route) {
+      if (path.startsWith("/api/")) return fail("NOT_FOUND", "Unknown API path.", 404);
+      return env.ASSETS.fetch(request);
+    }
+    if (request.method !== route.method) {
+      const res = fail("METHOD_NOT_ALLOWED", `Use ${route.method} for this path.`, 405);
+      res.headers.set("allow", route.method);
+      return res;
+    }
+    return route.run(request, env);
+  },
+};

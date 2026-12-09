@@ -1,0 +1,20 @@
+{
+  // Matrix Universe on Cloudflare Workers: static site (public/) plus the agent API (/api/*).
+  // The release switch API_RELEASE_ENABLED is deliberately NOT set here. Leave it unset until the
+  // maintainer approves release; then add it as a variable in the dashboard (or `wrangler secret put`).
+  "name": "matrix-universe",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "matrix-universe",
+      "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+    }
+  ]
+}

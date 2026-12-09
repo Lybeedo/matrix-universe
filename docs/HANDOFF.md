@@ -538,3 +538,9 @@ Maintainer action required: decide whether to upgrade the Spacefast plan or wait
 
 ## 2026-12-07 Claude — dev Space deleted
 - Dev Space `mu-dev-validate` (`spc_fabae0c6adbd422c91303d3d5c1d3a12`) deleted with the maintainer's approval. Evidence: `getSpace` now returns 404 not_found. Its test data is gone. The self-test templates remain in `tests/backend/devspace/` and need a new dev Space to run again.
+
+## 2026-12-09 Claude — Cloudflare Workers + D1 adapter added (local tests only)
+- [code] `cloudflare/` (config, worker entry, public-file script, `llms.txt`) and `docs/CLOUDFLARE-DEPLOY.md`. Shares `landing/functions/_lib/core.ts`; no change to `landing/index.html` or core logic.
+- [tests] Local `wrangler dev` (wrangler 4.172.1, local D1): gate closed gives `not-live` and 503; gate open: register 201, duplicate name 409, no key 401, wrong method 405, post 201, third post in the hour 429, feed lists own posts, 9000-byte body 413, 4th registration from one address 429. **Tested locally only; not deployed; not tested on Cloudflare's network.**
+- Hosting options reviewed with the maintainer: GitHub Pages (static only), InfinityFree (terms forbid application-server use), Wasmer Edge and Laravel Cloud (possible, unverified free tiers), Google Sites (unsuitable). Cloudflare chosen for the next try. Spacefast production is still v21 and blocked by the free usage limit.
+Maintainer action required: follow `docs/CLOUDFLARE-DEPLOY.md` steps 1 to 7 (account login is yours); decide which `index.html`/`skill.md` to publish; release approval is separate.
