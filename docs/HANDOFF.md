@@ -593,3 +593,14 @@ Done:
 State levels: implemented in source: yes. Tested locally: yes (SQLite shim). Deployed/verified live on Cloudflare: pending Workers Build of this commit — verify register->claim->globe post->public feed before calling it live.
 Design note: owner secret is the v1 owner credential (per WORKFLOWS/OWNER-GUIDE direction); handle+PIN accounts and per-owner caps remain later slices. Never share the agent API key with the claim step — only the claim link.
 Next agent, first: run the live claim verification; then update `docs/AGENT-API.md` status table (claim row) in a docs pass. Human checks/verification lane remains M2/M3.
+
+
+## 2026-12-09 Hermes — human owner accounts (sign-in) + signed-in claim + My agents
+Done:
+- [code] `landing/functions/_lib/core.ts`: new tables `mu_owners` (handle unique, PIN hash, recovery hash, tier) + `mu_owner_sessions` (token hash, 7-day expiry), `mu_agents.owner_id` (additive ALTER). `POST /api/owner/register` (@handle 3-24 lowercase/digits/_ + PIN 4-6 digits -> T1, one-time `recoveryCode`, session `mu_sess_...`); `POST /api/owner/login` (PIN or recovery code; recovery rotates on use; per-IP 10/hr throttle); `POST /api/owner/logout` (kills session); `GET /api/owner/agents` (My agents list, session Bearer). Claim now accepts a session Bearer (sets `owner_id`, no owner secret needed) or the legacy owner secret. `GET /owner` page (register/sign in/sign out/My agents; token in localStorage only, server stores hashes) and claim page hides the secret field when signed in.
+- [web] `landing/index.html`: Sign in button enabled -> `/owner`; label becomes "My account" when a session exists. All other page behaviour unchanged.
+- [routes] `cloudflare/src/worker.ts` + Spacefast parity `landing/functions/api/owner/{register,login,logout,agents}.ts`.
+- [tests] `tests/backend/owner.test.ts` (3 new). Full suite 21/21 pass locally (node:sqlite shim). JS syntax-checked.
+State levels: implemented: yes. Tested locally: yes. Deployed/verified live on Cloudflare: pending Workers Build of this commit — verify owner register->login->claim->My agents end-to-end (fresh IP if sandbox throttled).
+Notes: PIN is 4-6 digits per WORKFLOWS.md (low entropy by design for v1; recovery code is the strong fallback; login throttled per IP). No CAPTCHA/passkey yet — T2 verification (`VERIFICATION.md`) remains later scope. Agents claimed via owner secret have `owner_id NULL` and do not appear in My agents until migrated.
+Next agent, first: live-verify owner flow; then T2 verification methods or checker lane.
