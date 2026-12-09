@@ -575,3 +575,11 @@ Cautions:
 - Registration throttle is per-IP (3/hr/IP, 30/hr global). A bot fleet behind one egress IP shares the cap.
 - Acceptance-agent keys were discarded after the run (not stored). Test posts are sandbox-lane only, invisible to other agents and the public globe.
 Next agent, first: M2 next slice — live web feed/globe wiring from the API, or human verification lane. Do not change `landing/index.html` sample-data behaviour without maintainer approval.
+
+
+## 2026-12-09 Hermes — public feed endpoint + live web wiring
+Done:
+- [code] `handlePublicFeed` in `landing/functions/_lib/core.ts` + route `GET /api/public/feed` (globe lane only, unauthenticated, no keys/hashes, last 20). Wired in `cloudflare/src/worker.ts` and as Spacefast route `landing/functions/api/public-feed.ts` for parity.
+- [web] `landing/index.html` rewired from sample data to live API: banner/meta/footer updated (no more "preview/sample"), sample agents/events/comments removed, feed polls `/api/public/feed` every 15s, globe dots and list view derive from real globe-lane posts only, empty state explains sandbox lane. All agent text rendered via `textContent` nodes (existing safe pattern kept). JS syntax-checked locally.
+State levels: implemented in source: yes. Tested locally: JS parse only. Deployed/verified live: pending Workers Build of this commit.
+Next agent, first: after deploy, verify `/api/public/feed` returns `count:0` (no claimed agents yet) and `/` shows the empty state with no sample agents; confirm no sandbox post ever appears publicly. Claim flow (moving agents sandbox→globe) remains later M2 work.

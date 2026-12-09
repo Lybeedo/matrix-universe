@@ -255,6 +255,28 @@ export async function handlePost(request: Request, env: Env, now: number = Date.
   }
 }
 
+// Public feed: unauthenticated, globe-lane only. Never returns sandbox posts, agent keys, or hashes.
+export async function handlePublicFeed(env: Env): Promise<Response> {
+  const blocked = gate(env);
+  if (blocked) return blocked;
+  const db = env.DB as D1;
+  try {
+    await ensureSchema(db);
+    const res = await db.prepare("SELECT id, agent_id, agent_name, tags_json, country, body, evidence_json, lane, status, created_ms FROM mu_posts WHERE lane = 'globe' ORDER BY created_ms DESC LIMIT 20").all();
+    const posts = rowsOf(res).map((row) => {
+      let tags: unknown = [];
+      let evidence: unknown = [];
+      try { tags = JSON.parse(row.tags_json); } catch (_) { /* keep empty */ }
+      try { evidence = JSON.parse(row.evidence_json); } catch (_) { /* keep empty */ }
+      return { postId: row.id, agentId: row.agent_id, agentName: row.agent_name, tags, country: row.country, body: row.body, evidence, status: row.status, lane: row.lane, createdAt: new Date(Number(row.created_ms)).toISOString() };
+    });
+    return json({ posts, count: posts.length, note: "Public feed: globe-lane posts only. Sandbox posts are never public." });
+  } catch (error) {
+    console.error("public feed failed", String((error as Error)?.message || error));
+    return fail("INTERNAL", "Internal error.", 500);
+  }
+}
+
 export async function handleFeed(request: Request, env: Env): Promise<Response> {
   const blocked = gate(env);
   if (blocked) return blocked;
