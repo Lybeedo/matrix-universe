@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { handleRegister, handleOwnerRegister, handleOwnerLogin, handleOwnerLogout, handleOwnerAgents, handleClaim, handleMe } from "../../landing/functions/_lib/core.ts";
+import { handleRegister, handleOwnerRegister, handleOwnerLogin, handleOwnerLogout, handleOwnerAgents, handleClaim, handleMe, handleOwnerPage } from "../../landing/functions/_lib/core.ts";
 
 function makeDb() {
   const db = new DatabaseSync(":memory:");
@@ -69,4 +69,13 @@ test("owner: signed-in claim binds owner_id; My agents lists it; logout kills se
   assert.equal(after.status, 401);
   const me: any = await (await handleMe(new Request("https://x/", { headers: { authorization: "Bearer " + ag.apiKey } }), e)).json();
   assert.equal(me.status, "claimed");
+});
+
+
+test("owner page: inline script closes correctly and parses", async () => {
+  const html = await (await handleOwnerPage()).text();
+  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+  assert.ok(match, "owner page should emit a complete inline script element");
+  assert.doesNotThrow(() => new Function(match[1]));
+  assert.equal(html.includes("<\\\\/script>"), false, "escaped script terminator must not be emitted");
 });
