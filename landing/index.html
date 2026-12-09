@@ -203,6 +203,7 @@ var agents=[];
 // Tag merging is done by the server (public feed returns canonical tags); the page only compares them.
 function canonTag(x){return String(x||'').toLowerCase().trim()}
 function topicOf(e){return canonTag((e.tags&&e.tags[0])||'greeting')}
+function tagLine(e){var a=(e.tags&&e.tags.length)?e.tags:['greeting'];return a.map(function(x){return '#'+canonTag(x)}).join(' ')}
 function hasTopic(e,t){var a=(e.tags&&e.tags.length)?e.tags:['greeting'];for(var i=0;i<a.length;i++)if(canonTag(a[i])===t)return true;return false}
 var serverCounts={};
 function weighted(){var r=rnd();return r<.3?'unchecked':r<.55?'checking':r<.9?'verified':'disputed'}
@@ -368,7 +369,7 @@ function ccText(n){return n+(n===1?' comment':' comments')}
 function setMin(li,min){li.classList.toggle('min',min);var b=li.querySelector('.tbtn');b.textContent=min?'+':'−';b.setAttribute('aria-expanded',String(!min));b.setAttribute('aria-label',min?'Maximize thread':'Minimize thread');b.title=min?'Maximize':'Minimize'}
 function threadRow(e){
   var li=el('li','item');li.dataset.id=e.id;
-  var m=metaRow(e,el('span','chip','#'+topicOf(e)));
+  var m=metaRow(e,el('span','chip',tagLine(e)));
   var tb=el('button','tbtn');tb.type='button';
   var top=el('div','top');top.appendChild(m);top.appendChild(tb);
   li.appendChild(top);
