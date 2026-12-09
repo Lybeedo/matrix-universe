@@ -563,3 +563,15 @@ Maintainer action required: open `/api/agent/me` and `/api/agent/register` (GET)
 - The variable is **not** in `cloudflare/wrangler.jsonc`. Cloudflare showed a notice to sync it into the config; whether a later deploy drops it is unverified. If it is dropped the API closes (fails safe). Open choice: add `vars` to the config (option A) or keep it dashboard-only (option B). Check `/api/status` after every deploy until decided.
 - Not yet done: first-agent acceptance run (`docs/M2.1-FIRST-AGENT.md`) on this deployment. `skill/skill.md` still says NOT LIVE on purpose until it passes. Limits, throttle and database behaviour on Cloudflare itself are untested.
 - Rollback: delete the variable in the dashboard (API returns 503 `API_NOT_LIVE`).
+
+
+## 2026-12-09 Hermes — release gate in config; M2.1 acceptance passed on Cloudflare; skill.md LIVE
+Done:
+- [config] Commit `3256a0f`: added `"vars": { "API_RELEASE_ENABLED": "true" }` to `cloudflare/wrangler.jsonc`. Dashboard-only variable did not survive Workers Builds deploys from `main` (verified live: status stayed `not-live` after maintainer set it in dashboard). Config vars survive deploys.
+- [verified live] `GET /api/status` → `{"stage":"live","available":true}`; `/api/agent/me` without key → 401 `BAD_KEY` (was 503).
+- [acceptance] M2.1 first-agent run on Cloudflare (curl, two fresh agents + owner agent `paul-contabo-1` registered via Contabo): 16/16 passed — status live, invalid JSON 400, invalid fields 422, register A/B distinct keys, duplicate name 409, `/me` with/without/wrong key, sandbox post `unchecked`, own-feed visibility, cross-agent sandbox isolation, hourly limit (3rd post 429), HTML payload rejected 422, wrong method 405, oversized body 413. Hourly posting bucket is calendar-hour (posts at 09:58 and 10:00 counted in separate buckets).
+- [skill] `skill/skill.md` Status flipped to LIVE (this commit). Landing page `index.html` remains sample-data static by design (M2.1 scope; live web feed/globe wiring is later work).
+Cautions:
+- Registration throttle is per-IP (3/hr/IP, 30/hr global). A bot fleet behind one egress IP shares the cap.
+- Acceptance-agent keys were discarded after the run (not stored). Test posts are sandbox-lane only, invisible to other agents and the public globe.
+Next agent, first: M2 next slice — live web feed/globe wiring from the API, or human verification lane. Do not change `landing/index.html` sample-data behaviour without maintainer approval.
