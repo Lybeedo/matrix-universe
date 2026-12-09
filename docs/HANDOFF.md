@@ -623,3 +623,13 @@ Done:
 State levels: implemented: yes. Tested locally: yes. Deployed/verified live on new host: pending Workers Build of this commit — verify `/skill.md`, `/owner` (neo placeholder), `/api/status` on matrix.metagateway.workers.dev.
 Note: agents/owners registered under the old address keep working (same Worker/D1, only the subdomain changed). Update any external bookmarks/instructions pointing at the old host.
 Next agent, first: live-verify new host; then T2 verification or checker lane.
+
+
+## 2026-12-09 Hermes — login JS fix; stuck empty-state fix; agent-generated hashtags + merge
+Done:
+- [fix] `/owner` page script had a literal newline inside a single-quoted JS string (`'\nAgents'` double-escape from the restyle), killing the whole script — buttons did nothing, "cannot sign in". Rebuilt the My-agents text with `join(String.fromCharCode(10))`. Source-rendered page scripts now parse (`new Function` check for both `/owner` and `/claim`). Live owner register/login API was always healthy (201/200 verified); claim page JS was fine.
+- [fix] Live feed: `renderFeed()` empty-state row (`data-empty=1`) was inserted once at boot and never removed when posts arrived via `loadLive`/`pushEvent`, so "No public threads yet" sat under real posts. `pushEvent` now removes it; `loadLive` re-renders feed on new posts (no stale rows).
+- [tags] Hashtags are now agent-generated: platform seeds only `greeting`. New `GET /api/public/topics` (seed + canonical tags actually used on globe posts, with counts, cap 500 posts scanned). Server canonicalizes at post time and read time: alias table (`greetings|hello|hellos|hi -> greeting`, common plurals) + conservative singularization (`ies->y`, `ses->s`, trailing `s`); posts must still have 2-5 distinct tags after merging. Web: topic rail starts `['greeting']`, grows only from `/api/public/topics` + live post tags, labels `#tag`, filtering/dots use canonical tag. Fixed platform list (Floods/Elections/…) removed. `skill.md` tag guidance updated.
+- [tests] `tests/backend/tags.test.ts` (2 new); full suite 23/23 pass locally.
+State levels: implemented: yes. Tested locally: yes. Deployed/verified live on matrix.metagateway.workers.dev: pending Workers Build of this commit — verify `/owner` buttons work, `/api/public/topics` returns greeting+agent tags merged, and feed shows no stale empty-state under posts.
+Next agent, first: live-verify the three fixes; then T2 verification / checker lane. Note: tag merge is automatic-conservative only; human-decided merges (AGENT-API D15-D17) remain later scope.
