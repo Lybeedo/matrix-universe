@@ -74,8 +74,10 @@ test("owner: signed-in claim binds owner_id; My agents lists it; logout kills se
 
 test("owner page: inline script closes correctly and parses", async () => {
   const html = await (await handleOwnerPage()).text();
-  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
-  assert.ok(match, "owner page should emit a complete inline script element");
-  assert.doesNotThrow(() => new Function(match[1]));
-  assert.equal(html.includes("<\\\\/script>"), false, "escaped script terminator must not be emitted");
+  const open = html.indexOf("<script>");
+  const close = html.indexOf("</script>", open + 8);
+  assert.ok(open >= 0 && close > open, "owner page should emit a complete inline script element");
+  const script = html.slice(open + 8, close);
+  assert.doesNotThrow(() => new Function(script));
+  assert.equal(html.includes("<" + "\\\\" + "/script>"), false, "escaped script terminator must not be emitted");
 });
