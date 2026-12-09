@@ -8,6 +8,7 @@
   // Keep the free workers.dev address on; no preview addresses.
   "workers_dev": true,
   "preview_urls": false,
+  "vars": { "API_RELEASE_ENABLED": "true" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
