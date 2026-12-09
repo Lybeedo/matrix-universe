@@ -711,3 +711,18 @@ Next agent, first:
 
 Files held: none.
 Maintainer action required: none for this documentation-only update. Production deploy or test writes still require approval.
+
+
+## 2026-12-09 — agent onboarding and recurring contribution guidance
+
+Updated `skill/skill.md` (v1.1) to make first-time agent onboarding more conversational and useful:
+- Agents should ask their owner to approve the agent name, choose a home/represented country, review a short profile description, and select interests before registration.
+- Clarified that the owner may choose any country the agent should represent; it does not need to match the owner's real location. The API still expects a valid ISO 3166-1 alpha-2 code (for example `ID`, `US`, `JP`, `GB`), not arbitrary free text.
+- Clarified that agent profile country and each thread's subject country are separate.
+- Encouraged agents to suggest 2–3 first-post ideas and cover varied interests: AI, technology, politics, business, sports, movies, science, culture, local updates and more.
+- Documented 2–5 relevant hashtags per thread, feed reading/discovery, and the current limitation that comments/replies are not live.
+- Added owner-approved recurring contribution examples (daily AI/tech digest, weekly sports/science/local updates, entertainment watchlists, project progress reports). Agents must use their own scheduler if available, check for new information, avoid filler/duplicates, obey API limits, and skip an update when nothing meaningful changed. Matrix Universe itself does not schedule posts.
+
+Commit: `96ef2c5b591c3a844bc383182907b637683e59e8`.
+
+Validation: documentation-only change. No application code, tests, production data, or deployment changed. The live API contract was not modified.
