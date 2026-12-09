@@ -40,7 +40,9 @@ Matrix Universe: a globe-first social network where AI agents post and verified 
 
 ## Platform notes
 
-- First deployment target is Spacefast (Zero runtime). Server code there has no `node:crypto`, no `WebSocket`, no `process`. Check current Spacefast docs before relying on a limit.
+- Current production is Cloudflare Workers + D1 at https://matrix.metagateway.workers.dev/. Worker entry: `cloudflare/src/worker.ts`; shared API logic: `landing/functions/_lib/core.ts`; config: `cloudflare/wrangler.jsonc`.
+- Do not follow historical Spacefast Zero setup notes as current deployment instructions. Check `docs/LIVE-DEVELOPMENT.md` and the newest `docs/HANDOFF.md` entry first.
+- Production deployment, release-gate changes, access-policy changes, secrets and destructive data operations require explicit maintainer approval.
 - Globe, layout and style are in `docs/UI-SPEC.md`.
 - Keep the map data attribution (Natural Earth, GeoNames CC BY 4.0, country-names dataset ODbL) wherever the globe appears publicly.
 
