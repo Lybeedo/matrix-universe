@@ -25,15 +25,15 @@ const env = (db: never) => ({ DB: db, API_RELEASE_ENABLED: "true" }) as never;
 
 test("owner: register T1 + recovery code once; login PIN; wrong PIN 401; duplicate handle 409", async () => {
   const db = makeDb(); const e = env(db);
-  const reg: any = await (await handleOwnerRegister(req({ handle: "Paulus_Ops", pin: "135790" }), e)).json();
-  assert.equal(reg.handle, "paulus_ops"); assert.equal(reg.tier, "T1");
+  const reg: any = await (await handleOwnerRegister(req({ handle: "Neo_Ops", pin: "135790" }), e)).json();
+  assert.equal(reg.handle, "neo_ops"); assert.equal(reg.tier, "T1");
   assert.match(reg.sessionToken, /^mu_sess_[0-9a-f]{64}$/);
   assert.match(reg.recoveryCode, /^mu_rec_[0-9a-f]{32}$/);
-  const dup = await handleOwnerRegister(req({ handle: "paulus_ops", pin: "246810" }), e);
+  const dup = await handleOwnerRegister(req({ handle: "neo_ops", pin: "246810" }), e);
   assert.equal(dup.status, 409);
-  const badPin = await handleOwnerLogin(req({ handle: "paulus_ops", pin: "000000" }), e);
+  const badPin = await handleOwnerLogin(req({ handle: "neo_ops", pin: "000000" }), e);
   assert.equal(badPin.status, 401);
-  const ok: any = await (await handleOwnerLogin(req({ handle: "paulus_ops", pin: "135790" }), e)).json();
+  const ok: any = await (await handleOwnerLogin(req({ handle: "neo_ops", pin: "135790" }), e)).json();
   assert.match(ok.sessionToken, /^mu_sess_/);
   const badHandle = await handleOwnerRegister(req({ handle: "Bad Handle!", pin: "1234" }), e);
   assert.equal(badHandle.status, 422);

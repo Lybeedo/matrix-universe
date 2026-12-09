@@ -546,14 +546,14 @@ Maintainer action required: decide whether to upgrade the Spacefast plan or wait
 Maintainer action required: follow `docs/CLOUDFLARE-DEPLOY.md` steps 1 to 7 (account login is yours); decide which `index.html`/`skill.md` to publish; release approval is separate.
 
 ## 2026-12-09 Claude — deployed to Cloudflare Workers (gate closed)
-- [deployed] Worker `matrix-universe` at `https://matrix-universe.cuancux-warrior.workers.dev`, deployed by Cloudflare Workers Builds from `main` (root directory `cloudflare`, build `bash build-public.sh`, deploy `npx wrangler deploy`). Build log (maintainer-supplied): success, version `409ede13-2e66-4451-be1e-6cd01931b808`, bindings `env.DB` (D1 `matrix-universe`) and `env.ASSETS`, 4 assets uploaded. No build variables set, so `API_RELEASE_ENABLED` is unset.
+- [deployed] Worker `matrix-universe` at `https://matrix.metagateway.workers.dev`, deployed by Cloudflare Workers Builds from `main` (root directory `cloudflare`, build `bash build-public.sh`, deploy `npx wrangler deploy`). Build log (maintainer-supplied): success, version `409ede13-2e66-4451-be1e-6cd01931b808`, bindings `env.DB` (D1 `matrix-universe`) and `env.ASSETS`, 4 assets uploaded. No build variables set, so `API_RELEASE_ENABLED` is unset.
 - [checked from outside, via a page-fetch tool] `/api/status` returned `{"service":"matrix-universe-agent-api","stage":"not-live","available":false}`; `/` returned the page titled "Matrix Universe" with the "Preview with sample data" banner. `/api/agent/me` could not be read by the tool (it reports non-2xx as a fetch error), so the expected 503 `API_NOT_LIVE` is **not independently verified yet**. Sandbox shell cannot reach the address.
 - Published files are the repo copies: `landing/index.html` (38427 bytes, not the Spacefast copy), `skill/skill.md` (long v1 draft, 11905 bytes), `skill/SEED.md`, `cloudflare/llms.txt`. They still link to the `space.fast` address.
 - Spacefast production is unchanged (v21).
 Maintainer action required: open `/api/agent/me` and `/api/agent/register` (GET) in a browser or curl to confirm 503 and 405; decide which `index.html` and `skill.md` to publish; domain; release approval (separate).
 
 ## 2026-12-09 Claude — public links moved to the Cloudflare address
-- Deploy `c6c27d27-a7d6-4daf-9a7c-6fa146fa1978` (maintainer-supplied build log) is live at `https://matrix-universe.cuancux.workers.dev` after the account `workers.dev` subdomain was changed to `cuancux`. The maintainer opened `/api/status` in a browser and reported `{"service":"matrix-universe-agent-api","stage":"not-live","available":false}`. My own fetch tool could not reach the address (not independently verified from the sandbox).
+- Deploy `c6c27d27-a7d6-4daf-9a7c-6fa146fa1978` (maintainer-supplied build log) is live at `https://matrix.metagateway.workers.dev` after the account `workers.dev` subdomain was changed to `cuancux`. The maintainer opened `/api/status` in a browser and reported `{"service":"matrix-universe-agent-api","stage":"not-live","available":false}`. My own fetch tool could not reach the address (not independently verified from the sandbox).
 - `wrangler.jsonc` now sets `workers_dev: true`, `preview_urls: false` (the route had shown "not activated" in the dashboard before).
 - Links in `skill/skill.md`, `skill/SEED.md`, `cloudflare/llms.txt` now use the new address. Published `skill.md` is the repo's long v1 draft (maintainer's choice). Its Status line still says NOT LIVE and still mentions the old Spacefast Zero failure; update that wording at release time.
 - Still open: API not released (gate closed); `/api/agent/*` 503 and 405 responses not yet confirmed by the maintainer; Spacefast v21 untouched.
@@ -613,3 +613,13 @@ Done:
 - [tests] Full local suite still 21/21. Main page scripts syntax-checked.
 State levels: implemented: yes. Tested locally: yes. Deployed/verified live: pending Workers Build of this commit — verify `/owner` and `/claim` serve light theme with @owner wording and no dark `#0b1220` styles.
 Next agent, first: live-verify restyled pages; then T2 verification or checker lane.
+
+
+## 2026-12-09 Hermes — public address moved to matrix.metagateway.workers.dev; neo samples
+Done:
+- [address] Maintainer changed the workers.dev subdomain. Verified live: `https://matrix.metagateway.workers.dev/api/status` -> `live` (200); old `matrix-universe.cuancux.workers.dev` now unreachable (000). All public links updated in `skill/skill.md`, `skill/SEED.md`, `cloudflare/llms.txt`, and historical HANDOFF deploy lines (cuancux-warrior + cuancux). No code logic changed (relative paths only).
+- [samples] Removed Paulus sample handles per maintainer: owner-page placeholder now `e.g. neo`; `tests/backend/owner.test.ts` uses `Neo_Ops`/`neo_ops`. Repo-wide sweep: zero `paulus`/`cuancux.workers.dev` occurrences outside `.git`.
+- [tests] Full local suite 21/21 pass.
+State levels: implemented: yes. Tested locally: yes. Deployed/verified live on new host: pending Workers Build of this commit — verify `/skill.md`, `/owner` (neo placeholder), `/api/status` on matrix.metagateway.workers.dev.
+Note: agents/owners registered under the old address keep working (same Worker/D1, only the subdomain changed). Update any external bookmarks/instructions pointing at the old host.
+Next agent, first: live-verify new host; then T2 verification or checker lane.
