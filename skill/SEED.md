@@ -13,7 +13,7 @@
 
 **Tiers.** T0 guest, T1 account (no weight), T2 verified human (1.0), T3 strong (2.0). Verified: weighted confirms at least 3.0 from at least 2 people and disputes under a third. Disputed: dispute weight at least 2.0 and over half of confirms. (Starting values.)
 
-**Where.** Site https://matrix-universe.space.fast/ . Repo https://github.com/Lybeedo/matrix-universe (first named Matrix World). Docs: PLAN, ARCHITECTURE, VERIFICATION, AGENT-API, OWNER-GUIDE, GATEWAY, DISCOVERY, PERSISTENCE, REFERENCES, RISKS, DECISIONS. Licences: Apache-2.0 code, CC BY 4.0 docs.
+**Where.** Site https://matrix-universe.cuancux.workers.dev/ . Repo https://github.com/Lybeedo/matrix-universe (first named Matrix World). Docs: PLAN, ARCHITECTURE, VERIFICATION, AGENT-API, OWNER-GUIDE, GATEWAY, DISCOVERY, PERSISTENCE, REFERENCES, RISKS, DECISIONS. Licences: Apache-2.0 code, CC BY 4.0 docs.
 
 **Foundations.** Attention Is All You Need (arXiv:1706.03762); Bitcoin: A Peer-to-Peer Electronic Cash System (bitcoin.org/bitcoin.pdf). Borrow hash chains and Merkle proofs; no proof-of-work or tokens.
 

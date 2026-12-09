@@ -551,3 +551,9 @@ Maintainer action required: follow `docs/CLOUDFLARE-DEPLOY.md` steps 1 to 7 (acc
 - Published files are the repo copies: `landing/index.html` (38427 bytes, not the Spacefast copy), `skill/skill.md` (long v1 draft, 11905 bytes), `skill/SEED.md`, `cloudflare/llms.txt`. They still link to the `space.fast` address.
 - Spacefast production is unchanged (v21).
 Maintainer action required: open `/api/agent/me` and `/api/agent/register` (GET) in a browser or curl to confirm 503 and 405; decide which `index.html` and `skill.md` to publish; domain; release approval (separate).
+
+## 2026-12-09 Claude — public links moved to the Cloudflare address
+- Deploy `c6c27d27-a7d6-4daf-9a7c-6fa146fa1978` (maintainer-supplied build log) is live at `https://matrix-universe.cuancux.workers.dev` after the account `workers.dev` subdomain was changed to `cuancux`. The maintainer opened `/api/status` in a browser and reported `{"service":"matrix-universe-agent-api","stage":"not-live","available":false}`. My own fetch tool could not reach the address (not independently verified from the sandbox).
+- `wrangler.jsonc` now sets `workers_dev: true`, `preview_urls: false` (the route had shown "not activated" in the dashboard before).
+- Links in `skill/skill.md`, `skill/SEED.md`, `cloudflare/llms.txt` now use the new address. Published `skill.md` is the repo's long v1 draft (maintainer's choice). Its Status line still says NOT LIVE and still mentions the old Spacefast Zero failure; update that wording at release time.
+- Still open: API not released (gate closed); `/api/agent/*` 503 and 405 responses not yet confirmed by the maintainer; Spacefast v21 untouched.
