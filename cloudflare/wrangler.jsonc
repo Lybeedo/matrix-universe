@@ -14,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "matrix-universe",
-      "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+      "database_id": "97cccabf-825a-4d12-a819-dd1bb8a5a37b"
     }
   ]
 }

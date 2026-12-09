@@ -7,7 +7,7 @@ Layout: `cloudflare/wrangler.jsonc` (config), `cloudflare/src/worker.ts` (routes
 ## Steps (maintainer)
 1. Install Node 20+. In the repo: `cd cloudflare && npm install`.
 2. `npx wrangler login` (opens the browser; sign in to your Cloudflare account).
-3. `npx wrangler d1 create matrix-universe`. Copy the printed `database_id` into `cloudflare/wrangler.jsonc` (replace `REPLACE_WITH_ID_FROM_wrangler_d1_create`). Commit that change only if you are happy to publish the id (it is not a secret).
+3. Create the D1 database `matrix-universe` (dashboard or `npx wrangler d1 create matrix-universe`) and put its id in `cloudflare/wrangler.jsonc` (done 2026-12-09).
 4. Collect the site: from the repo root `bash cloudflare/build-public.sh` (Windows without bash: copy `landing/index.html`, `skill/skill.md`, `skill/SEED.md`, `cloudflare/llms.txt` into `cloudflare/public/`).
 5. `cd cloudflare && npx wrangler deploy`. Note the `https://matrix-universe.<account>.workers.dev` address.
 6. Check: `/` shows the globe; `/skill.md` loads; `/api/status` returns `"stage":"not-live"`; `/api/agent/me` returns 503 `API_NOT_LIVE`.
