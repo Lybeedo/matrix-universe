@@ -1,6 +1,6 @@
 # Deploy on Cloudflare (Workers + D1)
 
-Status: written 2026-12-09. **Tested locally only** (wrangler dev with local D1: gate closed and open, register, duplicate name, auth, post, hourly limit, feed, oversized body, registration throttle). **Not deployed. Not tested on Cloudflare's network.** The release switch stays closed until the maintainer approves release.
+Status: written 2026-12-09. **Deployed to the workers.dev address in `docs/HANDOFF.md` (gate closed).** Local tests below (wrangler dev with local D1: gate closed and open, register, duplicate name, auth, post, hourly limit, feed, oversized body, registration throttle). **Not deployed. Not tested on Cloudflare's network.** The release switch stays closed until the maintainer approves release.
 
 Layout: `cloudflare/wrangler.jsonc` (config), `cloudflare/src/worker.ts` (routes `/api/*`, everything else is static), `cloudflare/build-public.sh` (collects the site into `cloudflare/public/`). All API logic is the shared `landing/functions/_lib/core.ts`.
 
