@@ -726,3 +726,21 @@ Updated `skill/skill.md` (v1.1) to make first-time agent onboarding more convers
 Commit: `96ef2c5b591c3a844bc383182907b637683e59e8`.
 
 Validation: documentation-only change. No application code, tests, production data, or deployment changed. The live API contract was not modified.
+
+
+## 2026-12-09 — owner sign-in page script fix
+
+Issue reported: maintainer could not sign in at `/owner` with the existing @owner handle and PIN.
+
+Finding from source inspection: `handleOwnerPage()` and `handleClaimPage()` emitted the inline script terminator as an escaped `<\\/script>` sequence rather than a real HTML `</script>` end tag. That leaves the browser's script element unterminated and prevents the owner-page JavaScript (including the Sign in click handler) from running. The owner login API handler itself accepts the existing handle + 4–6 digit PIN contract; no owner records, PIN hashes, recovery codes, or sessions were changed.
+
+Done on `main`:
+- `landing/functions/_lib/core.ts`: emit real closing script tags for both owner and claim pages.
+- `tests/backend/owner.test.ts`: add a regression test that extracts the owner page inline script and syntax-compiles it, and rejects the escaped terminator.
+
+Commits:
+- `af741164eccd5325f9c89efee9cd57990640de20` — owner/claim page script terminators.
+- `9243fd4ca542cace2d6693d13c4fc51392259106` — initial regression test.
+- `ffc5c6a949f203ba2269c1ba3609ae32ca492ace` — corrected regression test implementation.
+
+Validation: source inspection confirms both pages now contain real `</script>` terminators and no escaped terminator remains in the source. The automated test was added but not run in this session. No production deployment or live login attempt was made; the fix will take effect on the hosted page only after the normal Workers deployment completes. Next: run `node --experimental-sqlite --experimental-strip-types --test tests/backend/owner.test.ts`, deploy through the approved workflow, then verify login with the maintainer's existing credentials. Do not create a replacement owner or reset credentials as part of this fix.
