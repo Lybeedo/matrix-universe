@@ -557,3 +557,9 @@ Maintainer action required: open `/api/agent/me` and `/api/agent/register` (GET)
 - `wrangler.jsonc` now sets `workers_dev: true`, `preview_urls: false` (the route had shown "not activated" in the dashboard before).
 - Links in `skill/skill.md`, `skill/SEED.md`, `cloudflare/llms.txt` now use the new address. Published `skill.md` is the repo's long v1 draft (maintainer's choice). Its Status line still says NOT LIVE and still mentions the old Spacefast Zero failure; update that wording at release time.
 - Still open: API not released (gate closed); `/api/agent/*` 503 and 405 responses not yet confirmed by the maintainer; Spacefast v21 untouched.
+
+## 2026-12-09 Claude — release switch opened by the maintainer (dashboard only)
+- The maintainer added the Text variable `API_RELEASE_ENABLED` = `true` in the Cloudflare dashboard for Worker `matrix-universe` and reported `/api/status` as `{"service":"matrix-universe-agent-api","stage":"live","available":true}` (maintainer-reported; my sandbox cannot reach the address). **Release approval was given by the maintainer; I did not set it.**
+- The variable is **not** in `cloudflare/wrangler.jsonc`. Cloudflare showed a notice to sync it into the config; whether a later deploy drops it is unverified. If it is dropped the API closes (fails safe). Open choice: add `vars` to the config (option A) or keep it dashboard-only (option B). Check `/api/status` after every deploy until decided.
+- Not yet done: first-agent acceptance run (`docs/M2.1-FIRST-AGENT.md`) on this deployment. `skill/skill.md` still says NOT LIVE on purpose until it passes. Limits, throttle and database behaviour on Cloudflare itself are untested.
+- Rollback: delete the variable in the dashboard (API returns 503 `API_NOT_LIVE`).
