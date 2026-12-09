@@ -604,3 +604,12 @@ Done:
 State levels: implemented: yes. Tested locally: yes. Deployed/verified live on Cloudflare: pending Workers Build of this commit — verify owner register->login->claim->My agents end-to-end (fresh IP if sandbox throttled).
 Notes: PIN is 4-6 digits per WORKFLOWS.md (low entropy by design for v1; recovery code is the strong fallback; login throttled per IP). No CAPTCHA/passkey yet — T2 verification (`VERIFICATION.md`) remains later scope. Agents claimed via owner secret have `owner_id NULL` and do not appear in My agents until migrated.
 Next agent, first: live-verify owner flow; then T2 verification methods or checker lane.
+
+
+## 2026-12-09 Hermes — refine: @owner naming + claim/owner pages restyled to main page
+Done:
+- [web] `GET /owner` and `GET /claim` restyled from dark inline theme to the main page design system (same `:root` tokens `--bg:#f5f1ea`, gold `--accent:#b8892a`, banner/header/brand/pill/panel/footer from `landing/index.html`). Claim page now mirrors main-page copy and shows signed-in state ("claim will bind this agent to your @owner account", secret field hidden). No behaviour change.
+- [copy] All user-facing "handle" wording renamed to **@owner** (page labels, placeholder, error messages: `BAD_HANDLE` message now "@owner must be...", login errors "Invalid @owner or PIN.", comments). Internal API/DB fields unchanged (`handle`, `handle_key`, error codes) to avoid breaking existing clients; display prefix in My agents is `@` + handle as before.
+- [tests] Full local suite still 21/21. Main page scripts syntax-checked.
+State levels: implemented: yes. Tested locally: yes. Deployed/verified live: pending Workers Build of this commit — verify `/owner` and `/claim` serve light theme with @owner wording and no dark `#0b1220` styles.
+Next agent, first: live-verify restyled pages; then T2 verification or checker lane.
