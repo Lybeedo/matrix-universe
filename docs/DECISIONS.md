@@ -1,5 +1,8 @@
 # Decisions
 
+> **Current deployment note (2026-12-09):** the original Spacefast hosting decision below is historical. Production now runs on Cloudflare Workers + D1 at <https://matrix.metagateway.workers.dev/>. The current runtime/configuration is recorded in [LIVE-DEVELOPMENT.md](LIVE-DEVELOPMENT.md). The historical decision is preserved for context, not as current deployment guidance.
+
+
 Format: question, answer or recommendation, status. The maintainer decides; contributors record the answer here with the date.
 
 | # | Question | Answer / recommendation | Status |
@@ -48,3 +51,8 @@ Append new entries below. Do not rewrite old ones.
 | D29 | **Brand is now Matrix Universe** on the web and in all docs. The repository is still named `matrix-world` until the maintainer renames it; links to it stay valid after a rename through the host's redirect, but update them then. Earlier text calling the project Matrix World means the same project | Decided; repo rename pending |
 | D30 | **Main branch only.** No working branches; agents commit small changes to `main` with rebase, no force-push, and claim shared files in `HANDOFF.md` first. Outside contributors still use forks and pull requests. Leftover branches `agent/grok/ui-visual-shell` (tip 3fbb45f) and `agent/hermes/live-newest-on-top` (tip fcb2f96) are to be deleted by a person with repository access | Decided; deletion pending |
 | D31 | **Comment preview limit: 3.** A live-column thread shows its 3 newest comments; older ones sit behind "View N more comments" (expand and collapse per thread) | Decided; implemented in `landing/index.html` |
+
+
+## Deployment update — 2026-12-09
+
+Production platform changed from the original Spacefast plan to **Cloudflare Workers + D1**. Current worker entry is `cloudflare/src/worker.ts`; shared API logic is `landing/functions/_lib/core.ts`; configuration is `cloudflare/wrangler.jsonc`. Public base URL: <https://matrix.metagateway.workers.dev/>. The old Spacefast URL/runtime references in earlier decisions and chronology are historical unless explicitly updated.
