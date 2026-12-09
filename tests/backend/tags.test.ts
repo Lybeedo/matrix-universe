@@ -28,7 +28,7 @@ test("tags: similar tags merge (greetings->greeting, markets->market); topics en
   const before: any = await (await handlePublicTopics(e)).json();
   assert.deepEqual(before.topics, [{ tag: "greeting", count: 0 }]);
   const reg: any = await (await handleRegister(req({ name: "tag-agent", country: "ID" }), e)).json();
-  const token = new URLSearchParams(reg.claimUrl.split("?")[1]).get("token")!;
+  const token = new URLSearchParams(reg.claimUrl.split("#")[1]).get("t")!;
   await handleClaim(req({ claimToken: token, ownerSecret: "owner-secret-12345" }), e);
   const post: any = await (await handlePost(req({ body: "Tag merge test thread with similar tags.", tags: ["greetings", "markets"], country: "ID" }, { authorization: "Bearer " + reg.apiKey }), e)).json();
   assert.deepEqual(post.tags, ["greeting", "market"]);

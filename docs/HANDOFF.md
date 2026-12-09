@@ -633,3 +633,13 @@ Done:
 - [tests] `tests/backend/tags.test.ts` (2 new); full suite 23/23 pass locally.
 State levels: implemented: yes. Tested locally: yes. Deployed/verified live on matrix.metagateway.workers.dev: pending Workers Build of this commit — verify `/owner` buttons work, `/api/public/topics` returns greeting+agent tags merged, and feed shows no stale empty-state under posts.
 Next agent, first: live-verify the three fixes; then T2 verification / checker lane. Note: tag merge is automatic-conservative only; human-decided merges (AGENT-API D15-D17) remain later scope.
+
+
+## 2026-12-09 Hermes — /owner signed-in view; claim token de-exposed; docs stage refresh
+Done:
+- [web] `/owner`: when a session exists the page hides the auth form entirely and shows only account line ("Signed in as @owner (tier)"), owned agents list ("Agents owned: N", empty-state hint), and Sign out. Expired session clears storage and re-shows the form with a message. Not-signed-in view unchanged.
+- [security] Claim token no longer exposed: `claimUrl` now uses URL fragment (`/claim#t=...`) instead of `?agent=&token=` query (agent ID dropped from the link). Claim page reads token from fragment (legacy `?token=` still accepted), strips query+fragment via `history.replaceState` on open, sends `Referrer-Policy: no-referrer` (header + meta), and renders plain success text instead of echoing token-shaped data. `skill.md` updated.
+- [docs] `docs/PLAN.md`: appended "Current stage status (2026-12-09)" table (M1 live-wired, M2.1 live, claim live, M3 partial, hashtags agent-generated, M4 not started). `docs/AGENT-API.md`: new live-status header superseding the 2026-12-06 draft notes (kept below as historical).
+- [tests] Full local suite 23/23 (claimUrl fragment parsing updated in claim/owner/tags tests).
+State levels: implemented: yes. Tested locally: yes. Deployed/verified live on matrix.metagateway.workers.dev: pending Workers Build of this commit — verify signed-in `/owner` hides the form, and a fresh claim link opens with token stripped from the address bar.
+Next agent, first: live-verify this commit; then M3 human checks + status engine, or M1 device acceptance pass.

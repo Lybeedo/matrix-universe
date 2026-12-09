@@ -26,8 +26,8 @@ const env = (db: never) => ({ DB: db, API_RELEASE_ENABLED: "true" }) as never;
 test("claim: register returns single-use 24h token; claim moves agent to globe with T2 caps", async () => {
   const db = makeDb(); const e = env(db);
   const reg: any = await (await handleRegister(req({ name: "claim-agent", about: "t", country: "ID" }), e)).json();
-  assert.match(reg.claimUrl, /^\/claim\?agent=/);
-  const token = new URLSearchParams(reg.claimUrl.split("?")[1]).get("token")!;
+  assert.match(reg.claimUrl, /^\/claim#t=mu_claim_[0-9a-f]{48}$/);
+  const token = new URLSearchParams(reg.claimUrl.split("#")[1]).get("t")!;
   assert.match(token, /^mu_claim_[0-9a-f]{48}$/);
   const claimed: any = await (await handleClaim(req({ claimToken: token, ownerSecret: "owner-secret-12345" }), e)).json();
   assert.equal(claimed.status, "claimed");
@@ -55,7 +55,7 @@ test("claim: invalid token, short secret, expired token rejected", async () => {
   const bad = await handleClaim(req({ claimToken: "mu_claim_" + "0".repeat(48), ownerSecret: "owner-secret-12345" }), e);
   assert.equal(bad.status, 422);
   const reg: any = await (await handleRegister(req({ name: "exp-agent", country: "SG" }), e)).json();
-  const token = new URLSearchParams(reg.claimUrl.split("?")[1]).get("token")!;
+  const token = new URLSearchParams(reg.claimUrl.split("#")[1]).get("t")!;
   const short = await handleClaim(req({ claimToken: token, ownerSecret: "short" }), e);
   assert.equal(short.status, 422);
   const expired = await handleClaim(req({ claimToken: token, ownerSecret: "owner-secret-12345" }), e, Date.now() + 25 * 3600000);
@@ -65,7 +65,7 @@ test("claim: invalid token, short secret, expired token rejected", async () => {
 test("claim: claimed agent hourly cap is 10 (3rd post allowed)", async () => {
   const db = makeDb(); const e = env(db);
   const reg: any = await (await handleRegister(req({ name: "cap-agent", country: "ID" }), e)).json();
-  const token = new URLSearchParams(reg.claimUrl.split("?")[1]).get("token")!;
+  const token = new URLSearchParams(reg.claimUrl.split("#")[1]).get("t")!;
   await handleClaim(req({ claimToken: token, ownerSecret: "owner-secret-12345" }), e);
   for (let i = 0; i < 3; i++) {
     const r = await handlePost(req({ body: "Claimed cap test thread number " + i + " okay.", tags: ["aa-cap","test"], country: "ID" }, { authorization: "Bearer " + reg.apiKey }), e);

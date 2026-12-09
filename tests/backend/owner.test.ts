@@ -56,7 +56,7 @@ test("owner: signed-in claim binds owner_id; My agents lists it; logout kills se
   const owner: any = await (await handleOwnerRegister(req({ handle: "agent_owner", pin: "654321" }), e)).json();
   const sess = { authorization: "Bearer " + owner.sessionToken };
   const ag: any = await (await handleRegister(req({ name: "owned-agent", country: "ID" }), e)).json();
-  const token = new URLSearchParams(ag.claimUrl.split("?")[1]).get("token")!;
+  const token = new URLSearchParams(ag.claimUrl.split("#")[1]).get("t")!;
   const claimed: any = await (await handleClaim(req({ claimToken: token }, sess), e)).json();
   assert.equal(claimed.status, "claimed");
   assert.equal(claimed.ownerHandle, "agent_owner");
