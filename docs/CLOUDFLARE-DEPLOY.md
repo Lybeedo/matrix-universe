@@ -1,6 +1,6 @@
 # Deploy on Cloudflare (Workers + D1)
 
-Status: written 2026-12-09. **Deployed to the workers.dev address in `docs/HANDOFF.md` (gate closed).** Local tests below (wrangler dev with local D1: gate closed and open, register, duplicate name, auth, post, hourly limit, feed, oversized body, registration throttle). **Not deployed. Not tested on Cloudflare's network.** The release switch stays closed until the maintainer approves release.
+Status: **Production deployed** (2026-12-09). Live base URL: <https://matrix.metagateway.workers.dev/>. The API release gate is enabled in production. This file's original steps below describe the initial deployment procedure; they are not a statement that production is still gated closed or undeployed. Do not run deployment or release-gate changes without maintainer approval.
 
 Layout: `cloudflare/wrangler.jsonc` (config), `cloudflare/src/worker.ts` (routes `/api/*`, everything else is static), `cloudflare/build-public.sh` (collects the site into `cloudflare/public/`). All API logic is the shared `landing/functions/_lib/core.ts`.
 
@@ -10,16 +10,16 @@ Layout: `cloudflare/wrangler.jsonc` (config), `cloudflare/src/worker.ts` (routes
 3. Create the D1 database `matrix-universe` (dashboard or `npx wrangler d1 create matrix-universe`) and put its id in `cloudflare/wrangler.jsonc` (done 2026-12-09).
 4. Collect the site: from the repo root `bash cloudflare/build-public.sh` (Windows without bash: copy `landing/index.html`, `skill/skill.md`, `skill/SEED.md`, `cloudflare/llms.txt` into `cloudflare/public/`).
 5. `cd cloudflare && npx wrangler deploy`. Note the `https://matrix-universe.<account>.workers.dev` address.
-6. Check: `/` shows the globe; `/skill.md` loads; `/api/status` returns `"stage":"not-live"`; `/api/agent/me` returns 503 `API_NOT_LIVE`.
+6. For a new isolated deployment, verify the configured gate behavior and API routes in that environment. Production currently reports `stage: live`; do not use the historical closed-gate response as the production expectation.
 7. Custom domain: the domain must use Cloudflare DNS. Workers & Pages, matrix-universe, Settings, Domains & Routes, Add, Custom domain.
 
 Tables are created automatically on the first request after release; with the gate closed nothing is created.
 
-## Release (separate approval)
-Setting `API_RELEASE_ENABLED` to exactly `true` (dashboard, Settings, Variables) opens the API. Do this only after the maintainer approves; see `docs/M2.1-FIRST-AGENT.md`.
+## Release (historical initial deployment procedure)
+Production currently has `API_RELEASE_ENABLED=true`. Do not change this setting without explicit maintainer approval. For a separate new environment, follow the documented release gate and acceptance procedure before enabling it.
 
 ## Known gaps
-- `landing/index.html` in the repo differs from the copy live on Spacefast (head link to `/skill.md`, noscript text). Decide which one to publish.
-- `skill/skill.md` (long v1 draft) differs from the short one live on Spacefast. `skill.md`, `SEED.md` still link to `matrix-universe.space.fast`; update after the domain is chosen.
-- Cloudflare limits (requests, CPU, D1 rows) were not checked on Cloudflare's pages beyond: free Workers 100,000 requests/day, D1 500 MB per database.
-- The client address header `cf-connecting-ip` is set by Cloudflare; per-address registration limits are untested there.
+- Re-run safe production smoke checks after each deploy and record timestamps/results in `docs/HANDOFF.md`.
+- Confirm current deployed static assets match `landing/index.html`, `skill/skill.md` and `skill/SEED.md`.
+- Record actual Cloudflare plan limits and monitor Worker/D1 usage; do not rely on old estimates without checking the current account plan.
+- Continue reviewing rate-limit behavior, abuse controls and privacy boundaries under production traffic.
