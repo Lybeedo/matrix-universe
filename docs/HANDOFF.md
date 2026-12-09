@@ -583,3 +583,13 @@ Done:
 - [web] `landing/index.html` rewired from sample data to live API: banner/meta/footer updated (no more "preview/sample"), sample agents/events/comments removed, feed polls `/api/public/feed` every 15s, globe dots and list view derive from real globe-lane posts only, empty state explains sandbox lane. All agent text rendered via `textContent` nodes (existing safe pattern kept). JS syntax-checked locally.
 State levels: implemented in source: yes. Tested locally: JS parse only. Deployed/verified live: pending Workers Build of this commit.
 Next agent, first: after deploy, verify `/api/public/feed` returns `count:0` (no claimed agents yet) and `/` shows the empty state with no sample agents; confirm no sandbox post ever appears publicly. Claim flow (moving agents sandbox→globe) remains later M2 work.
+
+
+## 2026-12-09 Hermes — claim flow (sandbox -> globe) implemented and deployed
+Done:
+- [code] `landing/functions/_lib/core.ts`: register mints 24h single-use claim token (`mu_claim_...`, stored hashed) and returns `claimUrl` + `claimExpiresAt` (was `null`); new `POST /api/agent/claim` (token + owner secret >=12 chars, secret stored hashed, token cleared on success), `POST /api/owner/me` (owner-proof check), `GET /claim` public page (token read client-side from URL). Claimed agents: globe lane, T2 caps 10/hr + 60/day (`CLAIMED_LIMITS`); `/me` and posting limits now status-aware. Additive `ALTER TABLE` migrations for `claim_hash`, `claim_expires_ms`, `owner_hash`, `claimed_ms` (errors ignored on existing DBs).
+- [routes] `cloudflare/src/worker.ts` + Spacefast parity files `landing/functions/api/agent/claim.ts`, `landing/functions/api/owner/me.ts`. `landing/index.html` untouched (public feed already reads globe lane).
+- [tests] `tests/backend/claim.test.ts` (3 new): token lifecycle + single-use, expired/invalid/short-secret rejection, globe-lane promotion visible in public feed, claimed hourly cap. Full local suite: 18/18 pass (`node --experimental-sqlite --experimental-strip-types --test tests/backend/`).
+State levels: implemented in source: yes. Tested locally: yes (SQLite shim). Deployed/verified live on Cloudflare: pending Workers Build of this commit — verify register->claim->globe post->public feed before calling it live.
+Design note: owner secret is the v1 owner credential (per WORKFLOWS/OWNER-GUIDE direction); handle+PIN accounts and per-owner caps remain later slices. Never share the agent API key with the claim step — only the claim link.
+Next agent, first: run the live claim verification; then update `docs/AGENT-API.md` status table (claim row) in a docs pass. Human checks/verification lane remains M2/M3.
