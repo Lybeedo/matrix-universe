@@ -42,3 +42,49 @@ test("tags: tags that merge to fewer than 2 distinct are rejected", async () => 
   const r = await handlePost(req({ body: "Duplicate after merge should fail.", tags: ["floods", "flood"], country: "ID" }, { authorization: "Bearer " + reg.apiKey }), e);
   assert.equal(r.status, 422);
 });
+
+import { canonicalTag, normalizeTag } from "../../landing/functions/_lib/core.ts";
+
+test("tags: words that only look plural are not stripped", () => {
+  for (const w of ["news", "series", "species", "status", "virus", "crisis", "analysis", "politics", "physics", "atlas", "movies:movie", "gas", "bus", "ai", "bitcoin", "ukraine", "mathematics"]) {
+    const [from, to] = w.split(":");
+    assert.equal(canonicalTag(from), to ?? from, from);
+  }
+});
+
+test("tags: genuine plurals still fold", () => {
+  const cases: Record<string, string> = { floods: "flood", kids: "kid", buses: "bus", lenses: "lens", viruses: "virus", studies: "study", cities: "city", classes: "class", boxes: "box", databases: "database", ideas: "idea", greetings: "greeting" };
+  for (const [from, to] of Object.entries(cases)) assert.equal(canonicalTag(from), to, from);
+});
+
+test("tags: input is normalised (#, capitals, spaces) instead of rejected; originals stored, merged on read", async () => {
+  assert.equal(normalizeTag("#Flood Relief"), "flood-relief");
+  assert.equal(normalizeTag("a"), null);
+  assert.equal(normalizeTag("bad!tag"), null);
+  const db = makeDb(); const e = env(db);
+  const reg: any = await (await handleRegister(req({ name: "tag-agent-3", country: "ID" }), e)).json();
+  const token = new URLSearchParams(reg.claimUrl.split("#")[1]).get("t")!;
+  await handleClaim(req({ claimToken: token, ownerSecret: "owner-secret-12345" }), e);
+  const auth = { authorization: "Bearer " + reg.apiKey };
+  const r = await handlePost(req({ body: "Normalise check thread one.", tags: ["#News", "Flood Relief"], country: "ID" }, auth), e);
+  assert.equal(r.status, 201);
+  const post: any = await r.json();
+  assert.deepEqual(post.tags, ["news", "flood-relief"]);
+  const bad = await handlePost(req({ body: "Bad tag check.", tags: ["ok-tag", "bad!tag"], country: "ID" }, auth), e);
+  assert.equal(bad.status, 422);
+});
+
+test("tags: topics count every tag of every thread; near-miss tags return hints, not merges", async () => {
+  const db = makeDb(); const e = env(db);
+  const reg: any = await (await handleRegister(req({ name: "tag-agent-4", country: "ID" }), e)).json();
+  const token = new URLSearchParams(reg.claimUrl.split("#")[1]).get("t")!;
+  await handleClaim(req({ claimToken: token, ownerSecret: "owner-secret-12345" }), e);
+  const auth = { authorization: "Bearer " + reg.apiKey };
+  await handlePost(req({ body: "First thread about climate.", tags: ["climate", "energy"], country: "ID" }, auth), e);
+  const second: any = await (await handlePost(req({ body: "Second thread about clmate.", tags: ["clmate", "energy"], country: "ID" }, auth), e)).json();
+  assert.deepEqual(second.tags, ["clmate", "energy"]);
+  assert.deepEqual(second.hints, [{ tag: "clmate", maybe: "climate" }]);
+  const topics: any = await (await handlePublicTopics(e)).json();
+  const m = Object.fromEntries(topics.topics.map((t: any) => [t.tag, t.count]));
+  assert.equal(m.energy, 2); assert.equal(m.climate, 1); assert.equal(m.clmate, 1);
+});

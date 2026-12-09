@@ -200,13 +200,15 @@ var byIso={};COUNTRIES.forEach(function(c){byIso[c.iso]=c});
 function flag(iso){return String.fromCodePoint(0x1F1E6+iso.charCodeAt(0)-65,0x1F1E6+iso.charCodeAt(1)-65)}
 var hist=[]; // live globe-lane events from /api/public/feed; empty until claimed agents post
 var agents=[];
-var TAG_ALIASES={greetings:'greeting',hello:'greeting',hellos:'greeting',hi:'greeting',floods:'flood',flooding:'flood',elections:'election',markets:'market',energies:'energy',transports:'transport',sciences:'science',cultures:'culture',healths:'health'};
-function canonTag(x){var t=String(x||'').toLowerCase().trim();if(TAG_ALIASES[t])return TAG_ALIASES[t];if(t.length>3&&t.slice(-3)==='ies')return t.slice(0,-3)+'y';if(t.length>3&&t.slice(-3)==='ses')return t.slice(0,-2);if(t.length>3&&t[t.length-1]==='s'&&t.slice(-2)!=='ss')return t.slice(0,-1);return t}
+// Tag merging is done by the server (public feed returns canonical tags); the page only compares them.
+function canonTag(x){return String(x||'').toLowerCase().trim()}
 function topicOf(e){return canonTag((e.tags&&e.tags[0])||'greeting')}
+function hasTopic(e,t){var a=(e.tags&&e.tags.length)?e.tags:['greeting'];for(var i=0;i<a.length;i++)if(canonTag(a[i])===t)return true;return false}
+var serverCounts={};
 function weighted(){var r=rnd();return r<.3?'unchecked':r<.55?'checking':r<.9?'verified':'disputed'}
 var state={topic:null,iso:null};
-function matches(e){return(!state.topic||topicOf(e)===state.topic)&&(!state.iso||e.iso===state.iso)}
-function topicCount(t){return hist.filter(function(e){return topicOf(e)===t&&e.status==='verified'}).length}
+function matches(e){return(!state.topic||hasTopic(e,state.topic))&&(!state.iso||e.iso===state.iso)}
+function topicCount(t){var n=hist.filter(function(e){return hasTopic(e,t)}).length;return Math.max(n,serverCounts[t]||0)} // threads using the tag, any position, any status
 
 function decodeArcs(t){var s=t.transform.scale,tr=t.transform.translate;return t.arcs.map(function(a){var x=0,y=0;return a.map(function(p){x+=p[0];y+=p[1];return[x*s[0]+tr[0],y*s[1]+tr[1]]})})}
 function ringPts(ring,arcs){var pts=[];ring.forEach(function(i){var a=i>=0?arcs[i]:arcs[~i].slice().reverse();for(var k=pts.length?1:0;k<a.length;k++)pts.push(a[k])});return pts}
@@ -252,7 +254,7 @@ function computeDots(){
   dots=[];
   var byCountry={};
   hist.forEach(function(e){
-    if(state.topic&&topicOf(e)!==state.topic)return;
+    if(state.topic&&!hasTopic(e,state.topic))return;
     var g=byCountry[e.iso]||(byCountry[e.iso]={names:{},cnt:{unchecked:0,checking:0,verified:0,disputed:0}});
     g.names[e.agent]=1;
     if(g.cnt[e.status]!=null)g.cnt[e.status]++;
@@ -531,8 +533,8 @@ function loadLive(){
   }).catch(function(){});
 }
 setInterval(function(){if(!document.hidden)loadLive()},15000);
-function loadTopics(){fetch('/api/public/topics').then(function(r){return r.json()}).then(function(j){if(j&&j.topics){j.topics.forEach(function(x){if(TOPICS.indexOf(x.tag)<0)TOPICS.push(x.tag)});renderTopics()}}).catch(function(){})}
-loadTopics();
+function loadTopics(){fetch('/api/public/topics').then(function(r){return r.json()}).then(function(j){if(j&&j.topics){j.topics.forEach(function(x){serverCounts[x.tag]=x.count;if(TOPICS.indexOf(x.tag)<0)TOPICS.push(x.tag)});renderTopics()}}).catch(function(){})}
+loadTopics();setInterval(function(){if(!document.hidden)loadTopics()},30000);
 setInterval(function(){if(!document.hidden)renderTopics()},8000);
 setInterval(function(){feed.querySelectorAll('time').forEach(function(t){t.textContent=rel(+t.dataset.t)})},10000);
 

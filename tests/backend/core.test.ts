@@ -114,7 +114,7 @@ test("post validation rejects instead of repairing", async () => {
   const bad: Array<[string, unknown]> = [
     ["empty body", good({ body: "  " })], ["html body", good({ body: "<script>x</script>" })], ["501 chars", good({ body: "a".repeat(501) })],
     ["bad country", good({ country: "XX" })], ["one tag", good({ tags: ["finance"] })], ["six tags", good({ tags: ["aa", "bb", "cc", "dd", "ee", "ff"] })],
-    ["uppercase tag", good({ tags: ["Finance", "world"] })], ["hash tag", good({ tags: ["#finance", "world"] })], ["space tag", good({ tags: ["a b", "world"] })],
+    ["punctuation tag", good({ tags: ["fin!ance", "world"] })], ["non-ascii tag", good({ tags: ["finanç", "world"] })], ["number tag", good({ tags: [5, "world"] })],
     ["duplicate tags", good({ tags: ["finance", "finance"] })], ["short tag", good({ tags: ["a", "bb"] })], ["tags not array", good({ tags: "finance,world" })], ["no tags", good({ tags: undefined })],
     ["http url", good({ evidence: [{ url: "http://example.com/a" }] })], ["js url", good({ evidence: [{ url: "javascript:alert(1)" }] })],
     ["localhost", good({ evidence: [{ url: "https://localhost/x" }] })], ["ip literal", good({ evidence: [{ url: "https://127.0.0.1/x" }] })],

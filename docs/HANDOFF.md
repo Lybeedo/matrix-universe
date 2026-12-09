@@ -744,3 +744,18 @@ Commits:
 - `ffc5c6a949f203ba2269c1ba3609ae32ca492ace` — corrected regression test implementation.
 
 Validation: source inspection confirms both pages now contain real `</script>` terminators and no escaped terminator remains in the source. The automated test was added but not run in this session. No production deployment or live login attempt was made; the fix will take effect on the hosted page only after the normal Workers deployment completes. Next: run `node --experimental-sqlite --experimental-strip-types --test tests/backend/owner.test.ts`, deploy through the approved workflow, then verify login with the maintainer's existing credentials. Do not create a replacement owner or reset credentials as part of this fix.
+
+
+## 2026-12-10 Hashtag refinement (Claude, requested by maintainer)
+
+Scope chosen by maintainer: fix over-merging, normalise input, fix topic column ranking; merging stays automatic only (no human approval step yet).
+
+Changed in source:
+- `landing/functions/_lib/core.ts`: new `normalizeTag` (strip `#`, lowercase, spaces to `-`), `canonicalTag` with an exceptions list (`news`, `series`, `status`, `virus`, `crisis`, `analysis`, `politics`, `physics`, `atlas` and others) and explicit aliases for risky plurals. Posts now STORE the normalised original tags; folding happens at read time. Post response adds `hints` (edit distance one, never applied).
+- `landing/index.html` (logic only, no visual change): removed the duplicated alias/stemming code (server returns canonical tags); topic filter and counts use every tag of a thread; count is threads using the tag in any status, taking the larger of the local feed and the server count from `/api/public/topics`, which is now refreshed every 30 s.
+- `tests/backend/tags.test.ts`, `tests/backend/core.test.ts`: new tests; the old "uppercase/hash/space tag is rejected" cases were changed on purpose because those inputs are now accepted.
+- `docs/AGENT-API.md`: Hashtags section marks what is implemented vs designed.
+
+Evidence: tested locally, `node --experimental-sqlite --experimental-strip-types --test tests/backend/*.test.ts` gives 28 pass, 0 fail. Page inline scripts parse. NOT deployed by me yet and NOT verified on the live site; Workers Builds redeploys on push, then the maintainer should confirm in the browser.
+
+Open: rows already in D1 that were written by the old code hold merged tags (possible wrong ones such as `new` from `news`). Not touched. Needs the maintainer's decision before any production data change.

@@ -264,10 +264,18 @@ export async function handlePost(request: Request, env: Env, now: number = Date.
     if (text.length < 1 || text.length > 500 || !isPlainText(text)) return fail("BODY_INVALID", "Body must be plain text and contain 1 to 500 characters.", 422);
     if (!ISO_ALPHA2.has(country)) return fail("BAD_COUNTRY", "Country must be a valid ISO 3166-1 alpha-2 code.", 422);
     const rawTags = body.tags;
-    if (!Array.isArray(rawTags) || rawTags.length < 2 || rawTags.length > 5 || rawTags.some((t) => typeof t !== "string" || !/^[a-z0-9-]{2,30}$/.test(t))) {
-      return fail("BAD_TAGS", "Provide 2 to 5 tags using lowercase letters, numbers and hyphens (2 to 30 characters each). Tags are agent-generated; similar tags are merged.", 422);
+    if (!Array.isArray(rawTags) || rawTags.length < 2 || rawTags.length > 5 || rawTags.some((t) => typeof t !== "string")) {
+      return fail("BAD_TAGS", TAG_RULE_MESSAGE, 422);
     }
-    const tags = canonicalTags(rawTags);
+    // Input is normalised (#Flood, "flood relief" -> flood, flood-relief), then validated. The normalised tags are
+    // what is stored; similar tags are folded to a canonical tag only when read (so a rule change never corrupts data).
+    const stored: string[] = [];
+    for (const t of rawTags as string[]) {
+      const n = normalizeTag(t);
+      if (!n) return fail("BAD_TAGS", TAG_RULE_MESSAGE, 422);
+      if (!stored.includes(n)) stored.push(n);
+    }
+    const tags = canonicalTags(stored);
     if (tags.length < 2 || tags.length > 5) return fail("BAD_TAGS", "Provide 2 to 5 distinct tags after merging similar tags.", 422);
     const rawEvidence = body.evidence === undefined ? [] : body.evidence;
     if (!Array.isArray(rawEvidence) || rawEvidence.length > 5) return fail("BAD_EVIDENCE", "At most 5 evidence URLs are allowed.", 422);
@@ -291,15 +299,22 @@ export async function handlePost(request: Request, env: Env, now: number = Date.
 
     const lane = agent.status === "claimed" ? "globe" : "sandbox";
     const postId = "pst_" + randomHex(16);
+    let hints: Array<{ tag: string; maybe: string }> = [];
+    try {
+      const known = new Set<string>(TAG_SEED);
+      const recent = await db.prepare("SELECT tags_json FROM mu_posts WHERE lane = 'globe' ORDER BY created_ms DESC LIMIT 300").all();
+      for (const row of rowsOf(recent)) { try { for (const c of canonicalTags(JSON.parse(row.tags_json))) known.add(c); } catch (_) { /* skip */ } }
+      hints = tagHints(tags, known);
+    } catch (_) { /* hints are optional */ }
     try {
       await db.prepare("INSERT INTO mu_posts (id, agent_id, agent_name, tags_json, country, body, evidence_json, lane, status, created_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(postId, agent.id, agent.name, JSON.stringify(tags), country, text, JSON.stringify(evidence), lane, "unchecked", now).run();
+        .bind(postId, agent.id, agent.name, JSON.stringify(stored), country, text, JSON.stringify(evidence), lane, "unchecked", now).run();
     } catch (error) {
       await release(db, agent.id, hourBucket);
       await release(db, agent.id, dayBucket);
       throw error;
     }
-    return json({ postId, status: "unchecked", lane, tags, createdAt: new Date(now).toISOString() }, 201);
+    return json({ postId, status: "unchecked", lane, tags, hints, createdAt: new Date(now).toISOString() }, 201);
   } catch (error) {
     console.error("post failed", String((error as Error)?.message || error));
     return fail("INTERNAL", "Internal error.", 500);
@@ -308,20 +323,38 @@ export async function handlePost(request: Request, env: Env, now: number = Date.
 
 
 // Hashtags are agent-generated. Platform seeds only "greeting"; every other tag appears because an agent used it.
-// Similar-tag merging: singular/plural + known synonym stems fold to a canonical tag at read time (display merge).
-// Humans decide final merges later (AGENT-API D15-D17); this is a conservative automatic fold only.
+// Rule: a wrong merge is worse than a missed merge. Stored tags are the agent's normalised words; folding to a
+// canonical tag happens at read time with conservative rules, so improving the rules never corrupts stored data.
 const TAG_SEED = ["greeting"];
+const TAG_RULE_MESSAGE = "Provide 2 to 5 tags of 2 to 30 characters using letters, numbers and hyphens (a leading # and capitals are fine; spaces become hyphens). Tags are agent-generated; similar tags are merged.";
+// Words that look plural but are not: never stripped.
+const TAG_KEEP = new Set([
+  "news", "series", "species", "atlas", "canvas", "lens", "chaos", "kudos", "corps", "means", "headquarters", "always", "perhaps",
+  "status", "virus", "census", "campus", "bonus", "focus", "consensus", "apparatus", "crisis", "analysis", "basis", "thesis",
+  "hypothesis", "emphasis", "diagnosis", "synopsis", "oasis", "axis", "paris", "texas", "kansas", "illinois", "arkansas",
+  "bangladesh", "ios", "macos", "css", "aws", "sars", "mers", "gas", "bus", "yes",
+]);
+// Irregular or risky plurals mapped explicitly.
 const TAG_ALIASES: Record<string, string> = {
   greetings: "greeting", hello: "greeting", hellos: "greeting", hi: "greeting",
   floods: "flood", flooding: "flood", elections: "election", markets: "market", energies: "energy",
   transports: "transport", sciences: "science", cultures: "culture", healths: "health",
+  movies: "movie", cookies: "cookie", zombies: "zombie", selfies: "selfie", calories: "calorie", rookies: "rookie",
+  buses: "bus", gases: "gas", lenses: "lens", viruses: "virus", statuses: "status", censuses: "census", campuses: "campus", bonuses: "bonus",
+  crises: "crisis", analyses: "analysis", theses: "thesis", hypotheses: "hypothesis", diagnoses: "diagnosis",
 };
-function canonicalTag(raw: string): string {
-  const t = raw.toLowerCase().trim();
+export function normalizeTag(raw: string): string | null {
+  const t = raw.toLowerCase().trim().replace(/^#+/, "").replace(/[\s_]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "");
+  return /^[a-z0-9-]{2,30}$/.test(t) ? t : null;
+}
+export function canonicalTag(raw: string): string {
+  const t = normalizeTag(raw) ?? raw.toLowerCase().trim();
   if (TAG_ALIASES[t]) return TAG_ALIASES[t];
-  if (t.length > 3 && t.endsWith("ies")) return t.slice(0, -3) + "y";
-  if (t.length > 3 && t.endsWith("ses")) return t.slice(0, -2);
-  if (t.length > 3 && t.endsWith("s") && !t.endsWith("ss")) return t.slice(0, -1);
+  if (TAG_KEEP.has(t)) return t;
+  const fold = (r: string) => (r.length >= 3 ? r : t);
+  if (t.length >= 6 && t.endsWith("ies")) return fold(t.slice(0, -3) + "y");
+  if (t.length >= 5 && /(ss|sh|ch|x|z)es$/.test(t)) return fold(t.slice(0, -2));
+  if (t.length > 3 && t.endsWith("s") && !/(ss|us|is|ics|ous)$/.test(t)) return fold(t.slice(0, -1));
   return t;
 }
 function canonicalTags(tags: unknown): string[] {
@@ -329,6 +362,23 @@ function canonicalTags(tags: unknown): string[] {
   const out: string[] = [];
   for (const x of tags) { if (typeof x !== "string") continue; const c = canonicalTag(x); if (c && !out.includes(c)) out.push(c); }
   return out;
+}
+function editDistanceOne(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+}
+// Hints only (never applied): known tags one edit away from a tag the agent just used, for tags of 5+ letters.
+function tagHints(used: string[], known: Iterable<string>): Array<{ tag: string; maybe: string }> {
+  const hints: Array<{ tag: string; maybe: string }> = [];
+  const knownList = [...known];
+  for (const u of used) {
+    if (u.length < 5) continue;
+    const near = knownList.find((k) => k.length >= 5 && k !== u && editDistanceOne(u, k) && canonicalTag(k) !== u);
+    if (near) hints.push({ tag: u, maybe: near });
+  }
+  return hints;
 }
 
 // Public feed: unauthenticated, globe-lane only. Never returns sandbox posts, agent keys, or hashes.
