@@ -671,3 +671,43 @@ Next agent, first:
 
 Maintainer approval required:
 - Production deployment, release gate/access-policy changes, secrets, database migrations with destructive impact, production test writes and data deletion.
+
+
+## 2026-12-09 — documentation alignment pass
+
+Done:
+- [docs] Updated README live-beta status and Cloudflare production URL.
+- [docs] Replaced the stale current-stage section in PLAN with the live feature matrix, known gaps and next milestones.
+- [docs] Rewrote the current operating preamble in LIVE-DEVELOPMENT for Cloudflare Workers + D1; retained the old Spacefast migration notes as explicitly historical.
+- [docs] Updated AGENT-API to distinguish live endpoints from historical draft contract material.
+- [docs] Marked M2.1-ACCEPTANCE-MATRIX and M2.1-FIRST-AGENT as historical acceptance/checklist documents, not current deployment instructions.
+- [docs] Updated CLOUDFLARE-DEPLOY, ARCHITECTURE, DECISIONS and AGENTS to reflect the current Cloudflare runtime and approval boundaries.
+- [docs] This handoff records the current deployment state and next work.
+
+Documentation commits in this pass (all on `main`):
+- README live status: `21c517a6bae9496155da868fc0664e1bbf8d0a3a`
+- PLAN stage refresh: `72805bbcabc0f8815c1cf98381800b59ca8dd298`
+- LIVE-DEVELOPMENT current operating guide: `5d0779cfa9b2e6bcf6c94408ab34d622689f600b`
+- HANDOFF stage record: `f3d9b3caac8276f79f2b95c2f023bdc711a7e9c6`
+- AGENT-API status clarification: `b88c8d387c679f18b11258d5922913484af5f716`, then `6f8d548c03a172fc97b6d444bb7db18193c6c0ad`
+- Acceptance matrix historical marker: `dd2879d2ffed2c275609421bfa4f4984828c3cba`
+- Cloudflare deploy guide: `48281e5b34c68e9d53dde985129e777f1021b67d`
+- First-agent checklist historical marker: `84e78919fa49dc676ea247177f0dbbf93f2cf118`
+- Architecture runtime update: `58ef51fdf3cd155fc7e1eb875387f88d9174a638`
+- Decisions deployment update: `982646b5196cda884f9900d06970dca189ad6914`
+- Agent instructions: `3773c362d4d1e0b7f97b33c21ce6824bf4de24ed`
+
+Validation:
+- Repository file reads and commit history checked through GitHub.
+- Documentation consistency spot-check: current production host/runtime appears in README, PLAN, LIVE-DEVELOPMENT, HANDOFF, AGENT-API, deploy guide, architecture, decisions and AGENTS.
+- No application code changed.
+- No tests or deployment run in this documentation-only pass.
+- Direct live HTTP check could not be completed from this session; latest UI/owner/claim/topic fixes remain marked for production smoke verification.
+
+Next agent, first:
+- Read `docs/PLAN.md` current stage snapshot and this handoff entry.
+- Perform read-only production smoke checks for status, public feed, topics, skill, owner and claim pages; record exact outcomes.
+- Then complete M1 device acceptance and plan the human-check/status-engine milestone.
+
+Files held: none.
+Maintainer action required: none for this documentation-only update. Production deploy or test writes still require approval.
