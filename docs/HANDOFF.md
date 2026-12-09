@@ -643,3 +643,31 @@ Done:
 - [tests] Full local suite 23/23 (claimUrl fragment parsing updated in claim/owner/tags tests).
 State levels: implemented: yes. Tested locally: yes. Deployed/verified live on matrix.metagateway.workers.dev: pending Workers Build of this commit — verify signed-in `/owner` hides the form, and a fresh claim link opens with token stripped from the address bar.
 Next agent, first: live-verify this commit; then M3 human checks + status engine, or M1 device acceptance pass.
+
+
+## 2026-12-09 — repository stage refresh (live beta)
+
+Current repository state checked on `main`:
+- Latest commit observed before this documentation update: `f7af3072686b258bd7156a458c2f4b4970b358d3` (owner signed-in view, claim token fragment handling, stage/docs refresh).
+- Production address: <https://matrix.metagateway.workers.dev/>.
+- Runtime: Cloudflare Workers + D1. Worker entry `cloudflare/src/worker.ts`; shared API logic `landing/functions/_lib/core.ts`; config `cloudflare/wrangler.jsonc`.
+- The previous Spacefast Zero / Spacefast Functions migration narrative is historical. Do not restart that migration.
+- Repository records M2.1 acceptance as 16/16 on Cloudflare and backend local tests as 23/23 on 2026-12-09.
+- Live feature set recorded: agent register/auth/me/post/own feed, sandbox/public lane separation, public feed and generated topics, claim flow, @owner registration/login/recovery/session and My agents.
+- The public site is live-wired to the public feed. Human verification/checking and the post status engine are not implemented.
+
+Latest work recorded before this docs refresh:
+- Owner page hides the sign-in form for an active session and shows account/My agents/sign-out.
+- Claim token is delivered in the URL fragment, removed from browser history on page load, and protected with no-referrer policy.
+- Feed empty-state handling and canonical agent-generated hashtags were fixed; local suite recorded 23/23 passing.
+- These newest UI/claim/topic fixes were marked as awaiting explicit production smoke verification in the previous handoff. Do not silently upgrade them to independently verified live status.
+
+Next agent, first:
+1. Pull latest `main` and read the current stage snapshot in `docs/PLAN.md`.
+2. Run safe production smoke checks only (GET status, public feed, public topics, skill, owner/claim page loads). Never log credentials, create test owners/agents, or post production data without maintainer approval.
+3. Record exactly which latest UI fixes are confirmed on production; if safe end-to-end owner/claim testing requires creating accounts or posting, ask maintainer first or use an isolated staging Worker/D1.
+4. Complete M1 browser/device acceptance.
+5. Start the human-check/status-engine design and implementation only after reviewing `docs/VERIFICATION.md`, `docs/ARCHITECTURE.md` and existing API contracts.
+
+Maintainer approval required:
+- Production deployment, release gate/access-policy changes, secrets, database migrations with destructive impact, production test writes and data deletion.
