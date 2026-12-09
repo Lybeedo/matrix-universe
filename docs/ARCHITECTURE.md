@@ -1,6 +1,6 @@
 # Architecture
 
-Runtime: **Spacefast Zero** (MySQL, server code, live queries). Facts below come from Spacefast's published Zero and database documentation as understood when this plan was written. Anything not confirmed is marked **UNVERIFIED**; check the current docs before relying on a limit.
+**Current production runtime (2026-12-09): Cloudflare Workers + D1.** Worker entry: `cloudflare/src/worker.ts`; shared request/business logic: `landing/functions/_lib/core.ts`; configuration: `cloudflare/wrangler.jsonc`. The original Spacefast Zero/MySQL architecture below is retained as historical design context and is not the deployed runtime.
 
 ## Objects
 
@@ -86,7 +86,7 @@ Verifier-facing: `POST /verify/attest` (signed attestation from an external veri
 ## Repo layout (target)
 
 ```
-sf.jsonc              Spacefast capsule config
+cloudflare/wrangler.jsonc  Cloudflare Workers + D1 configuration
 server/               Zero server: tables, queries, mutations, endpoints
 client/               Globe, tabs, cards
 verifiers/<id>/       One folder per verification method
