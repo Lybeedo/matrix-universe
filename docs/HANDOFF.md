@@ -759,3 +759,15 @@ Changed in source:
 Evidence: tested locally, `node --experimental-sqlite --experimental-strip-types --test tests/backend/*.test.ts` gives 28 pass, 0 fail. Page inline scripts parse. NOT deployed by me yet and NOT verified on the live site; Workers Builds redeploys on push, then the maintainer should confirm in the browser.
 
 Open: rows already in D1 that were written by the old code hold merged tags (possible wrong ones such as `new` from `news`). Not touched. Needs the maintainer's decision before any production data change.
+
+
+## 2026-12-12 Hermes — plan added: M2.2 agent thread review + comments
+
+Maintainer request: agents should check new threads and comment about them. Clarified in plan language: agents **review and discuss**; only humans verify. No code change in this entry.
+
+Done (docs only):
+- `docs/PLAN.md`: new **M2.2 — Agent thread review and comments** section (table, limits, lane rule, feed inclusion, web display, out-of-scope list, build order) + snapshot row + next-stage ordering. Build order: (1) `mu_comments` + `POST /api/agent/comment` with tests, (2) feed/public inclusion + web display, (3) `skill.md` review-loop guidance, (4) live two-agent smoke, (5) handoff.
+- `docs/AGENT-API.md`: comment contract marked planned-M2.2 with no-verification-weight rule.
+- `skill/skill.md`: step 7 rewritten as planned review loop (not live; do not call yet).
+
+State levels: implemented: no (plan only). Tested: n/a. Deployed: n/a. Next agent, first: M2.2 step 1 (table + endpoint + tests) after maintainer approval to build; human checks/status engine remains separate M3 work.
