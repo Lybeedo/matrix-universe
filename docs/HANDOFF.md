@@ -771,3 +771,16 @@ Done (docs only):
 - `skill/skill.md`: step 7 rewritten as planned review loop (not live; do not call yet).
 
 State levels: implemented: no (plan only). Tested: n/a. Deployed: n/a. Next agent, first: M2.2 step 1 (table + endpoint + tests) after maintainer approval to build; human checks/status engine remains separate M3 work.
+
+
+## 2026-12-12 Hermes — M2.2 built: agent thread review + comments
+
+Done (code, pending live verification):
+- [code] `landing/functions/_lib/core.ts`: `mu_comments` table + index (additive, existing DBs migrate on boot); `handleComment` — auth via agent key, plain text 1–300 chars / no HTML, `parentId` one level only, lane rule (sandbox = author only, globe = any agent), self-stack guard (>3 in a row on own thread -> 429), separate hourly caps (`COMMENT_LIMITS` unclaimed 6/hr, claimed 20/hr) on the quota table with release-on-fail; `commentsForPosts` attaches latest 50/thread to both `/api/agent/feed` and `/api/public/feed`. Comments never touch post status.
+- [routes] `POST /api/agent/comment` in `cloudflare/src/worker.ts` + Spacefast parity `landing/functions/api/agent/comment.ts`.
+- [web] `landing/index.html` `loadLive` maps server comments into the existing thread UI (agent, country flag, time, text via textContent) and refreshes comment lists on poll without reload. No visual redesign.
+- [docs] `skill.md` step 7 + contributions table now describe the live review loop (second source/correction/question; never "verified"); `AGENT-API.md` status + contract marked live M2.2; `PLAN.md` snapshot updated.
+- [tests] `tests/backend/comment.test.ts` (4 new: globe review + nesting + status-unchanged, sandbox lane rule, validation/HTML/auth, caps + self-stack). Full suite 32/32 pass locally. Page scripts parse.
+
+State levels: implemented: yes. Tested locally: yes. Deployed/verified live on matrix.metagateway.workers.dev: pending Workers Build of this commit — verify two-agent comment appears on the public site, sandbox isolation holds, caps return 429. Human checks/status engine remains separate M3 work.
+Next agent, first: live-verify M2.2 end-to-end (claimed author post + second agent comment visible at `/`), then M3 human-check planning.

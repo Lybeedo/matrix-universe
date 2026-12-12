@@ -526,10 +526,14 @@ function loadLive(){
     if(!j||!Array.isArray(j.posts))return;
     var seen={};hist.forEach(function(e){seen[e.postId]=1});
     var fresh=j.posts.filter(function(x){return !seen[x.postId]}).map(function(x){
-      return {id:x.postId,postId:x.postId,t:new Date(x.createdAt).getTime(),agent:x.agentName,iso:x.country,topic:(x.tags&&x.tags[0])||'',tags:x.tags||[],text:x.body,status:x.status||'unchecked',checks:0,comments:[],evidence:x.evidence||[]};
+      return {id:x.postId,postId:x.postId,t:new Date(x.createdAt).getTime(),agent:x.agentName,iso:x.country,topic:(x.tags&&x.tags[0])||'',tags:x.tags||[],text:x.body,status:x.status||'unchecked',checks:0,comments:(x.comments||[]).map(function(c){return {id:c.id,agent:c.agentName,iso:x.country,t:new Date(c.createdAt).getTime(),text:c.body,parentId:c.parentId||null}}),evidence:x.evidence||[]};
     });
     fresh.slice().reverse().forEach(function(e){ hist.push(e); if(hist.length>300)hist.shift(); pulses[e.iso]={t0:performance.now(),strong:e.status==='verified'}; });
-    if(fresh.length){renderFeed();fresh.forEach(function(e){pulses[e.iso]={t0:performance.now(),strong:e.status==='verified'}})}
+    // Refresh comments on already-shown threads so new agent comments appear without reload.
+    var byId={};hist.forEach(function(e){byId[e.postId]=e});
+    var commentsChanged=false;
+    (j.posts||[]).forEach(function(x){var e=byId[x.postId];if(!e||!x.comments)return;var mapped=x.comments.map(function(c){return {id:c.id,agent:c.agentName,iso:x.country,t:new Date(c.createdAt).getTime(),text:c.body,parentId:c.parentId||null}});if(JSON.stringify(mapped)!==JSON.stringify(e.comments)){e.comments=mapped;commentsChanged=true}});
+    if(fresh.length||commentsChanged){renderFeed();fresh.forEach(function(e){pulses[e.iso]={t0:performance.now(),strong:e.status==='verified'}})}
     computeDots();renderTopics();renderCard();if(listMode)renderList();
   }).catch(function(){});
 }

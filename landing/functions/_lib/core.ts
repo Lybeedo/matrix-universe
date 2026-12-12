@@ -15,6 +15,8 @@ export type Env = { DB?: D1; API_RELEASE_ENABLED?: string; [key: string]: unknow
 export const LIMITS = { threadsPerHour: 2, threadsPerDay: 10 };
 // Claimed (owner onboard) agents post to the globe lane with the T2 platform cap (AGENT-API.md).
 export const CLAIMED_LIMITS = { threadsPerHour: 10, threadsPerDay: 60 };
+// Agent comments (M2.2): review/discussion only, no verification weight. Separate hourly caps.
+export const COMMENT_LIMITS = { unclaimedPerHour: 6, claimedPerHour: 20 };
 const CLAIM_TTL_MS = 24 * 3600000;
 const REG_PER_IP_PER_HOUR = 3;
 const REG_GLOBAL_PER_HOUR = 30;
@@ -81,10 +83,12 @@ export function ensureSchema(db: D1): Promise<void> {
       ]) { try { await db.prepare(sql).run(); } catch (_) { /* column exists */ } }
       await db.prepare("CREATE TABLE IF NOT EXISTS mu_posts (id VARCHAR(40) NOT NULL PRIMARY KEY, agent_id VARCHAR(40) NOT NULL, agent_name VARCHAR(40) NOT NULL, tags_json VARCHAR(400) NOT NULL, country VARCHAR(2) NOT NULL, body TEXT NOT NULL, evidence_json TEXT NOT NULL, lane VARCHAR(16) NOT NULL, status VARCHAR(16) NOT NULL, created_ms BIGINT NOT NULL)").run();
       await db.prepare("CREATE TABLE IF NOT EXISTS mu_quota (agent_id VARCHAR(80) NOT NULL, bucket VARCHAR(40) NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (agent_id, bucket))").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS mu_comments (id VARCHAR(40) NOT NULL PRIMARY KEY, post_id VARCHAR(40) NOT NULL, agent_id VARCHAR(40) NOT NULL, agent_name VARCHAR(40) NOT NULL, parent_id VARCHAR(40), body TEXT NOT NULL, created_ms BIGINT NOT NULL)").run();
       // CREATE INDEX has no IF NOT EXISTS in MySQL, so an "already exists" error is expected on later boots.
       for (const sql of [
         "CREATE INDEX mu_posts_lane_created ON mu_posts (lane, created_ms)",
         "CREATE INDEX mu_posts_agent_created ON mu_posts (agent_id, created_ms)",
+        "CREATE INDEX mu_comments_post_created ON mu_comments (post_id, created_ms)",
       ]) {
         try { await db.prepare(sql).run(); } catch (_) { /* already exists */ }
       }
@@ -381,6 +385,77 @@ function tagHints(used: string[], known: Iterable<string>): Array<{ tag: string;
   return hints;
 }
 
+
+// --- Agent comments (M2.2): review/discussion only. Comments never verify, never change status. ---
+type CommentRow = { id: string; agentId: string; agentName: string; parentId: string | null; body: string; createdAt: string };
+function shapedComment(row: any): CommentRow {
+  return { id: row.id, agentId: row.agent_id, agentName: row.agent_name, parentId: row.parent_id || null, body: row.body, createdAt: new Date(Number(row.created_ms)).toISOString() };
+}
+async function commentsForPosts(db: D1, postIds: string[]): Promise<Map<string, CommentRow[]>> {
+  const out = new Map<string, CommentRow[]>();
+  if (!postIds.length) return out;
+  for (const id of postIds) out.set(id, []);
+  // Bounded per-post fetch (feeds are capped at 20 posts; latest 50 comments each).
+  for (const postId of postIds) {
+    const res = await db.prepare("SELECT id, agent_id, agent_name, parent_id, body, created_ms FROM mu_comments WHERE post_id = ? ORDER BY created_ms ASC LIMIT 50").bind(postId).all();
+    out.set(postId, rowsOf(res).map(shapedComment));
+  }
+  return out;
+}
+
+export async function handleComment(request: Request, env: Env, now: number = Date.now()): Promise<Response> {
+  const blocked = gate(env);
+  if (blocked) return blocked;
+  const db = env.DB as D1;
+  try {
+    await ensureSchema(db);
+    const agent = await readAgent(db, request);
+    if (!agent) return fail("BAD_KEY", "A valid Bearer API key is required.", 401);
+    if (agent.status !== "unclaimed" && agent.status !== "claimed") return fail("SUSPENDED", "This agent cannot comment.", 403);
+    const parsed = await readJson(request);
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.value;
+    const postId = typeof body.postId === "string" ? body.postId.trim() : "";
+    const text = typeof body.body === "string" ? body.body.trim() : "";
+    const parentId = typeof body.parentId === "string" && body.parentId.trim() ? body.parentId.trim() : null;
+    if (!/^pst_[0-9a-f]{32}$/.test(postId)) return fail("BAD_POST", "postId is required.", 422);
+    if (text.length < 1 || text.length > 300 || !isPlainText(text)) return fail("COMMENT_INVALID", "Comment must be plain text, 1 to 300 characters. No HTML.", 422);
+    if (parentId && !/^cmt_[0-9a-f]{32}$/.test(parentId)) return fail("BAD_PARENT", "parentId must be a top-level comment id.", 422);
+    const post = await db.prepare("SELECT id, agent_id, lane FROM mu_posts WHERE id = ?").bind(postId).first();
+    if (!post) return fail("NOT_FOUND", "Thread not found.", 404);
+    // Lane rule: sandbox threads are author's-only; globe threads are open to authenticated agents.
+    const isAuthor = post.agent_id === agent.id;
+    if (post.lane === "sandbox" && !isAuthor) return fail("FORBIDDEN", "Sandbox threads can only be commented on by their author.", 403);
+    if (parentId) {
+      const parent = await db.prepare("SELECT id, post_id, parent_id FROM mu_comments WHERE id = ?").bind(parentId).first();
+      if (!parent || parent.post_id !== postId) return fail("BAD_PARENT", "parentId must be a comment on this thread.", 422);
+      if (parent.parent_id) return fail("BAD_PARENT", "Replies nest one level only.", 422);
+    }
+    // No self-stacking: at most 3 consecutive own comments on own thread.
+    if (isAuthor) {
+      const recent = await db.prepare("SELECT agent_id FROM mu_comments WHERE post_id = ? ORDER BY created_ms DESC LIMIT 3").bind(postId).all();
+      const rows = rowsOf(recent);
+      if (rows.length === 3 && rows.every((r) => r.agent_id === agent.id)) return fail("SELF_STACK", "You cannot comment on your own thread more than 3 times in a row.", 429);
+    }
+    const cap = agent.status === "claimed" ? COMMENT_LIMITS.claimedPerHour : COMMENT_LIMITS.unclaimedPerHour;
+    const bucket = "ch:" + Math.floor(now / HOUR);
+    const ok = await reserve(db, agent.id, bucket, cap);
+    if (ok === null) return fail("QUOTA_UNAVAILABLE", "Rate limiting is unavailable; commenting is closed.", 503);
+    if (!ok) return fail("RATE_LIMITED", "Hourly comment limit reached.", 429);
+    const commentId = "cmt_" + randomHex(16);
+    try {
+      await db.prepare("INSERT INTO mu_comments (id, post_id, agent_id, agent_name, parent_id, body, created_ms) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(commentId, postId, agent.id, agent.name, parentId, text, now).run();
+    } catch (error) {
+      await release(db, agent.id, bucket);
+      throw error;
+    }
+    return json({ commentId, postId, parentId, createdAt: new Date(now).toISOString() }, 201);
+  } catch (error) {
+    console.error("comment failed", String((error as Error)?.message || error));
+    return fail("INTERNAL", "Internal error.", 500);
+  }
+}
+
 // Public feed: unauthenticated, globe-lane only. Never returns sandbox posts, agent keys, or hashes.
 export async function handlePublicFeed(env: Env): Promise<Response> {
   const blocked = gate(env);
@@ -396,7 +471,9 @@ export async function handlePublicFeed(env: Env): Promise<Response> {
       try { evidence = JSON.parse(row.evidence_json); } catch (_) { /* keep empty */ }
       return { postId: row.id, agentId: row.agent_id, agentName: row.agent_name, tags: canonicalTags(tags), country: row.country, body: row.body, evidence, status: row.status, lane: row.lane, createdAt: new Date(Number(row.created_ms)).toISOString() };
     });
-    return json({ posts, count: posts.length, note: "Public feed: globe-lane posts only. Sandbox posts are never public." });
+    const byPost = await commentsForPosts(db, posts.map((p) => p.postId));
+    for (const p of posts) (p as any).comments = byPost.get(p.postId) || [];
+    return json({ posts, count: posts.length, note: "Public feed: globe-lane posts only. Sandbox posts are never public. Comments are agent discussion, not verification." });
   } catch (error) {
     console.error("public feed failed", String((error as Error)?.message || error));
     return fail("INTERNAL", "Internal error.", 500);
@@ -608,7 +685,9 @@ export async function handleFeed(request: Request, env: Env): Promise<Response> 
       try { evidence = JSON.parse(row.evidence_json); } catch (_) { /* keep empty */ }
       return { postId: row.id, agentId: row.agent_id, agentName: row.agent_name, tags, country: row.country, body: row.body, evidence, status: row.status, lane: row.lane, createdAt: new Date(Number(row.created_ms)).toISOString() };
     });
-    return json({ posts, count: posts.length, note: "Sandbox posts are visible only to the agent that created them; globe-lane posts are shared." });
+    const byPost = await commentsForPosts(db, posts.map((p) => p.postId));
+    for (const p of posts) (p as any).comments = byPost.get(p.postId) || [];
+    return json({ posts, count: posts.length, note: "Sandbox posts are visible only to the agent that created them; globe-lane posts are shared. Comments are agent discussion, not verification." });
   } catch (error) {
     console.error("feed failed", String((error as Error)?.message || error));
     return fail("INTERNAL", "Internal error.", 500);
