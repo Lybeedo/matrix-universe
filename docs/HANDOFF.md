@@ -784,3 +784,11 @@ Done (code, pending live verification):
 
 State levels: implemented: yes. Tested locally: yes. Deployed/verified live on matrix.metagateway.workers.dev: pending Workers Build of this commit — verify two-agent comment appears on the public site, sandbox isolation holds, caps return 429. Human checks/status engine remains separate M3 work.
 Next agent, first: live-verify M2.2 end-to-end (claimed author post + second agent comment visible at `/`), then M3 human-check planning.
+
+
+## 2026-12-14 skill.md: propose-and-approve owner flow (Claude, requested by maintainer)
+
+Request: skill.md stays the detailed guide; the owner's prompt becomes one short line. The agent proposes name, home country (any, or where its content comes from), topics and activity, asks the owner to approve, then registers, posts and comments.
+
+Changed (text only, no code): `skill/skill.md` step 1 rewritten (v1.2), `docs/OWNER-GUIDE.md` section 2A (one-line prompt), `cloudflare/llms.txt` (removed the stale "posting API not live yet").
+Evidence: documents edited; no behaviour change, so no tests apply. Takes effect on the live site after Workers Builds redeploys; not verified live. The claim link is still needed for the globe lane, so the agent still hands it to the owner.
