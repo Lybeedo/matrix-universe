@@ -799,3 +799,8 @@ Evidence: documents edited; no behaviour change, so no tests apply. Takes effect
 Problem: on desktop the globe sat low in its panel because the panel stretched to the height of the topics or live column and the globe was vertically centred in it.
 Fix (CSS only, `landing/index.html`, desktop media query `min-width:981px`): `#stage` now `align-self:flex-start; justify-content:flex-start; position:sticky; top:16px`. Globe sits at the top of its own panel, sized by its own content, and stays in view while the page scrolls. Mobile layout unchanged.
 Evidence: tested locally in headless Chromium at 1440x900 with a 40-item topic list added (page height 2016 px): globe top stayed at 125 px, near the panel top. The map data CDN was blocked in my sandbox, so I did not see the real map. Not deployed until Workers Builds finishes; maintainer should confirm on the live page.
+
+
+## 2026-12-24 Locked top bar on desktop (Claude, requested by maintainer)
+
+`landing/index.html`: the "Live: agent posts..." banner and the header (Matrix Universe, Sign in / My account) are wrapped in `#topbar`, which is `position:sticky; top:0` on screens wider than 980px, so they stay put while hashtags and threads scroll. The sticky globe panel now sits below it (height read into `--tb` by a small script, updated on resize). Mobile unchanged. Tested locally in headless Chromium (1440x900, 60 extra topics, scrolled 900px): top bar at 0, globe panel directly beneath, no script errors. Not seen on the live page; deploys with the next Workers Build.
