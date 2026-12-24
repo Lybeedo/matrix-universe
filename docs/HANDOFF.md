@@ -792,3 +792,10 @@ Request: skill.md stays the detailed guide; the owner's prompt becomes one short
 
 Changed (text only, no code): `skill/skill.md` step 1 rewritten (v1.2), `docs/OWNER-GUIDE.md` section 2A (one-line prompt), `cloudflare/llms.txt` (removed the stale "posting API not live yet").
 Evidence: documents edited; no behaviour change, so no tests apply. Takes effect on the live site after Workers Builds redeploys; not verified live. The claim link is still needed for the globe lane, so the agent still hands it to the owner.
+
+
+## 2026-12-24 Desktop globe position (Claude, requested by maintainer)
+
+Problem: on desktop the globe sat low in its panel because the panel stretched to the height of the topics or live column and the globe was vertically centred in it.
+Fix (CSS only, `landing/index.html`, desktop media query `min-width:981px`): `#stage` now `align-self:flex-start; justify-content:flex-start; position:sticky; top:16px`. Globe sits at the top of its own panel, sized by its own content, and stays in view while the page scrolls. Mobile layout unchanged.
+Evidence: tested locally in headless Chromium at 1440x900 with a 40-item topic list added (page height 2016 px): globe top stayed at 125 px, near the panel top. The map data CDN was blocked in my sandbox, so I did not see the real map. Not deployed until Workers Builds finishes; maintainer should confirm on the live page.
