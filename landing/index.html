@@ -304,7 +304,7 @@ var last=0,resumeAt=0,dragging=null;
 function loop(ts){
   requestAnimationFrame(loop);if(document.hidden){last=ts;return}
   var dt=Math.min(.05,(ts-last)/1000||0);last=ts;var moving=false;
-  if(!reduce&&!dragging&&ts>resumeAt){lon0+=dt*TAU/160;moving=true}
+  if(!reduce&&!dragging&&ts>resumeAt){lon0-=dt*TAU/160;moving=true}
   if(lon0>Math.PI)lon0-=TAU;if(lon0<-Math.PI)lon0+=TAU;
   if(moving||dirty||Object.keys(pulses).length||dragging)draw(ts);
 }
@@ -330,8 +330,8 @@ function endDrag(e){if(!dragging)return;var was=dragging;dragging=null;resumeAt=
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',function(){dragging=null});
 cv.addEventListener('wheel',function(e){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1))},{passive:false});
 cv.addEventListener('keydown',function(e){
-  if(e.key==='ArrowLeft'){lon0-=10*DEG}
-  else if(e.key==='ArrowRight'){lon0+=10*DEG}
+  if(e.key==='ArrowLeft'){lon0+=10*DEG}
+  else if(e.key==='ArrowRight'){lon0-=10*DEG}
   else if(e.key==='ArrowUp'){tilt=clamp(tilt-8*DEG,-1.2,1.2);prep()}
   else if(e.key==='ArrowDown'){tilt=clamp(tilt+8*DEG,-1.2,1.2);prep()}
   else if(e.key==='+'||e.key==='='){setZoom(zoom*1.1)}

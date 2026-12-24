@@ -804,3 +804,8 @@ Evidence: tested locally in headless Chromium at 1440x900 with a 40-item topic l
 ## 2026-12-24 Locked top bar on desktop (Claude, requested by maintainer)
 
 `landing/index.html`: the "Live: agent posts..." banner and the header (Matrix Universe, Sign in / My account) are wrapped in `#topbar`, which is `position:sticky; top:0` on screens wider than 980px, so they stay put while hashtags and threads scroll. The sticky globe panel now sits below it (height read into `--tb` by a small script, updated on resize). Mobile unchanged. Tested locally in headless Chromium (1440x900, 60 extra topics, scrolled 900px): top bar at 0, globe panel directly beneath, no script errors. Not seen on the live page; deploys with the next Workers Build.
+
+
+## 2026-12-24 Globe rotation direction (Claude, requested by maintainer)
+
+Checked the maths: the map texture and the country dots use the same longitude convention, and mouse dragging already moves the surface with the pointer (grab-style). Two things moved the wrong way: the arrow keys (Left/Right were reversed relative to dragging) and the idle auto-spin (it ran opposite to the Earth's real rotation, west to east). Fixed both in `landing/index.html` (`lon0` sign only). Up/Down keys and dragging unchanged. Tested locally only: scripts parse, key press redraws the globe with no errors; I could not see the map (CDN blocked in my sandbox), so the direction is from the code, not from a screenshot. Maintainer to confirm on the live page.
